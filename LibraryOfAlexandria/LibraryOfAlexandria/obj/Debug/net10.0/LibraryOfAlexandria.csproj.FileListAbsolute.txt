@@ -93,6 +93,7 @@ C:\Users\tdunaway\OneDrive - Neumont University\Desktop\Github repositories\Alex
 C:\Users\tdunaway\OneDrive - Neumont University\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\LibraryOfAlexandria.genruntimeconfig.cache
 C:\Users\tdunaway\OneDrive - Neumont University\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\ref\LibraryOfAlexandria.dll
 <<<<<<< HEAD
+<<<<<<< HEAD
 C:\Users\tdunaway\OneDrive - Neumont University\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\compressed\hkvl9v5ugw-{0}-khy4lop6wu-khy4lop6wu.gz
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\bin\Debug\net10.0\appsettings.Development.json
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\bin\Debug\net10.0\appsettings.json
@@ -189,6 +190,9 @@ C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\Lib
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\LibraryOfAlexandria.pdb
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\LibraryOfAlexandria.genruntimeconfig.cache
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\ref\LibraryOfAlexandria.dll
+=======
+C:\Users\tdunaway\OneDrive - Neumont University\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\compressed\hkvl9v5ugw-{0}-ci4xd7ozkr-ci4xd7ozkr.gz
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
 =======
 C:\Users\tdunaway\OneDrive - Neumont University\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\compressed\hkvl9v5ugw-{0}-ci4xd7ozkr-ci4xd7ozkr.gz
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69

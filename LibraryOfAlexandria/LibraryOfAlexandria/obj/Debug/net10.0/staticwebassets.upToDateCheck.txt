@@ -1,5 +1,8 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
 wwwroot\favicon.png
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
@@ -45,6 +48,9 @@ wwwroot\lib\bootstrap\dist\js\bootstrap.js
 wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
 wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
 wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+<<<<<<< HEAD
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
+=======
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
 wwwroot\app.css
 wwwroot\favicon.png

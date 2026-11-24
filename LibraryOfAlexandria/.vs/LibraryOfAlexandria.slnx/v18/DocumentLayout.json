@@ -4,9 +4,12 @@
   "Documents": [
     {
 <<<<<<< HEAD
+<<<<<<< HEAD
       "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\services\\userservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\services\\userservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
 =======
+=======
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
       "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\users\\tdunaway\\onedrive - neumont university\\desktop\\github repositories\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\pages\\library.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\pages\\library.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
@@ -80,7 +83,11 @@
         {
           "DockedWidth": 200,
 <<<<<<< HEAD
+<<<<<<< HEAD
           "SelectedChildIndex": 9,
+=======
+          "SelectedChildIndex": 2,
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
 =======
           "SelectedChildIndex": 2,
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
@@ -124,6 +131,7 @@
             {
               "$type": "Document",
 <<<<<<< HEAD
+<<<<<<< HEAD
               "DocumentIndex": 0,
               "Title": "UserService.cs",
               "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\UserService.cs",
@@ -135,6 +143,8 @@
               "WhenOpened": "2026-11-21T02:12:07.073Z",
               "EditorCaption": ""
 =======
+=======
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
               "DocumentIndex": 8,
               "Title": "SteamService.cs",
               "DocumentMoniker": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\SteamService.cs",
@@ -144,6 +154,9 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-20T22:26:44.858Z"
+<<<<<<< HEAD
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
+=======
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
             },
             {
@@ -155,7 +168,11 @@
               "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Library.razor",
               "RelativeToolTip": "LibraryOfAlexandria\\Components\\Pages\\Library.razor",
 <<<<<<< HEAD
+<<<<<<< HEAD
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAAARAAAAAAAAAA==",
+=======
+              "ViewState": "AgIAAGgAAAAAAAAAAADwv3wAAAAeAAAAAAAAAA==",
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
 =======
               "ViewState": "AgIAAGgAAAAAAAAAAADwv3wAAAAeAAAAAAAAAA==",
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
@@ -172,7 +189,11 @@
               "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Program.cs",
               "RelativeToolTip": "LibraryOfAlexandria\\Program.cs",
 <<<<<<< HEAD
+<<<<<<< HEAD
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAqAAAAAAAAAA==",
+=======
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
 =======
               "ViewState": "AgIAAAMAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
@@ -207,8 +228,11 @@
             {
               "$type": "Document",
 <<<<<<< HEAD
+<<<<<<< HEAD
               "DocumentIndex": 4,
 =======
+=======
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
               "DocumentIndex": 7,
               "Title": "SteamSpyService.cs",
               "DocumentMoniker": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\SteamSpyService.cs",
@@ -222,6 +246,9 @@
             {
               "$type": "Document",
               "DocumentIndex": 9,
+<<<<<<< HEAD
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
+=======
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
               "Title": "NavMenu.razor",
               "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Layout\\NavMenu.razor",
@@ -235,8 +262,11 @@
             {
               "$type": "Document",
 <<<<<<< HEAD
+<<<<<<< HEAD
               "DocumentIndex": 1,
 =======
+=======
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
               "DocumentIndex": 11,
               "Title": "Error.razor",
               "DocumentMoniker": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Error.razor",
@@ -298,6 +328,9 @@
             {
               "$type": "Document",
               "DocumentIndex": 4,
+<<<<<<< HEAD
+>>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
+=======
 >>>>>>> 1f57d88be7be4d494e0f2f677897e12581d0ce69
               "Title": "User.cs",
               "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Models\\User.cs",
