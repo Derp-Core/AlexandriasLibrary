@@ -3,8 +3,10 @@
     "",
     "\\LibraryOfAlexandria",
     "\\LibraryOfAlexandria\\LibraryOfAlexandria",
-    "\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components"
+    "\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components",
+    "\\LibraryOfAlexandria\\LibraryOfAlexandria\\Properties",
+    "\\LibraryOfAlexandria\\LibraryOfAlexandria\\wwwroot"
   ],
-  "SelectedNode": "\\LibraryOfAlexandria\\LibraryOfAlexandria\\Program.cs",
+  "SelectedNode": "\\LibraryOfAlexandria\\LibraryOfAlexandria.slnx",
   "PreviewInSolutionExplorer": false
 }
