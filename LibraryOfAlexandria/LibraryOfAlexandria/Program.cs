@@ -16,9 +16,6 @@ builder.Services.AddSingleton<IMongoClient>(_ =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var mongoConnectionString = builder.Configuration["MongoDb:ConnectionString"];
-builder.Services.AddSingleton<IMongoClient>(new MongoClient(mongoConnectionString));
-
 builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();

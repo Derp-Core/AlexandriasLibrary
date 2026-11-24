@@ -7,12 +7,10 @@ namespace LibraryOfAlexandria.Models
     {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public string? Id { get; set; }
-
-        private string UserId { get; set; } = "";
-        // Uncomment when game class is created
-        //private List<Game> OwnedGames { get; set; }
-        //private List<Game> WishListGames { get; set; }
-        private List<User>? FriendsList { get; set; }
+        public int? Id { get; set; }
+        public List<OwnedGame> OwnedGames { get; set; }
+        public List<Game> WishListGames { get; set; }
+        // store user ids here
+        public List<string>? FriendsList { get; set; }
     }
 }

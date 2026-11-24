@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {}
+    "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {}
   },
   "projects": {
-    "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {
+    "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
+        "projectUniqueName": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
         "projectName": "LibraryOfAlexandria",
-        "projectPath": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
-        "packagesPath": "C:\\Users\\tdunaway\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\obj\\",
+        "projectPath": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
+        "packagesPath": "C:\\Users\\sperry\\.nuget\\packages\\",
+        "outputPath": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\tdunaway\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\sperry\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -46,7 +46,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "10.0.300"
       },
       "frameworks": {
         "net10.0": {
@@ -56,7 +56,7 @@
             "Microsoft.AspNetCore.App.Internal.Assets": {
               "suppressParent": "All",
               "target": "Package",
-              "version": "[10.0.15, )",
+              "version": "[10.0.10, )",
               "autoReferenced": true
             },
             "MongoDB.Driver": {
@@ -83,7 +83,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

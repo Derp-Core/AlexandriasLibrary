@@ -9,7 +9,7 @@ namespace LibraryOfAlexandria.Services
 
         public UserService(IMongoClient mongoClient, IConfiguration config)
         {
-            string databaseName = config["MongoDb:ConnectionString"];
+            string databaseName = config["MongoDb:ConnectionString"] ?? "LibraryOfAlexandria";
             var database = mongoClient.GetDatabase(databaseName);
             library = database.GetCollection<User>("Library");
         }
@@ -17,7 +17,23 @@ namespace LibraryOfAlexandria.Services
         public async Task<List<User>> GetUsersAsync() =>
             await library.Find(_ => true).ToListAsync();
 
-        public async Task CreateUsersAsync(User newUser) =>
-            await library.InsertOneAsync(newUser);
+        public async Task SaveOrUpdateUserAsync(User user)
+        {
+            var filter = Builders<User>.Filter.Eq(u => u.Id, user.Id);
+            // Check if user already exists
+            var existingUser = library.Find(filter).FirstOrDefaultAsync();
+
+            if(existingUser != null)
+            {
+                user.Id = existingUser.Id;
+            }
+
+            await library.ReplaceOneAsync(filter, user, new ReplaceOptions { IsUpsert = true });
+        }
+
+        public async Task DeleteUserAsync(User user)
+        {
+            await library.FindOneAndDeleteAsync(u => u.Id == user.Id);
+        }
     }
 }
