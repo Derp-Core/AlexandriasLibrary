@@ -1,6 +1,7 @@
 using LibraryOfAlexandria.Components;
 using MongoDB.Driver;
 using LibraryOfAlexandria.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,17 @@ builder.Services.AddSingleton<IMongoClient>(_ =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme
+    ).AddCookie(options => { 
+        options.Cookie.Name = "LibraryAuthentication"; 
+        options.LoginPath = "/login"; 
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddCascadingAuthenticationState();
+
 builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
@@ -29,6 +41,9 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseAntiforgery();
 

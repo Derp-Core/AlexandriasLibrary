@@ -1,5 +1,6 @@
 ﻿using MongoDB.Driver;
 using LibraryOfAlexandria.Models;
+using MongoDB.Bson;
 
 namespace LibraryOfAlexandria.Services
 {
@@ -9,7 +10,7 @@ namespace LibraryOfAlexandria.Services
 
         public UserService(IMongoClient mongoClient, IConfiguration config)
         {
-            string databaseName = config["MongoDb:ConnectionString"] ?? "LibraryOfAlexandria";
+            string databaseName = config["MongoDb:DatabaseName"] ?? "LibraryOfAlexandria";
             var database = mongoClient.GetDatabase(databaseName);
             library = database.GetCollection<User>("Library");
         }
@@ -21,7 +22,7 @@ namespace LibraryOfAlexandria.Services
         {
             var filter = Builders<User>.Filter.Eq(u => u.Id, user.Id);
             // Check if user already exists
-            var existingUser = library.Find(filter).FirstOrDefaultAsync();
+            var existingUser = await library.Find(filter).FirstOrDefaultAsync();
 
             if(existingUser != null)
             {
@@ -34,6 +35,33 @@ namespace LibraryOfAlexandria.Services
         public async Task DeleteUserAsync(User user)
         {
             await library.FindOneAndDeleteAsync(u => u.Id == user.Id);
+        }
+
+        // Registration method
+        public async Task RegistrationAsync(User user)
+        {
+            var exists = await library.Find(u => u.UserName == user.UserName).FirstOrDefaultAsync();
+            if(exists == null)
+            {
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
+                await library.InsertOneAsync(user);
+            }
+            // Add return type of bool later to check if username is already taken if there is time.
+        }
+
+        // Validation/Login method
+        public async Task<User?> ValidationAsync(string userName, string password)
+        {
+            User user = await library.Find(u => u.UserName == userName).FirstOrDefaultAsync();
+
+            if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+            {
+                return null;
+            }
+            else
+            {
+                return user;
+            }
         }
     }
 }
