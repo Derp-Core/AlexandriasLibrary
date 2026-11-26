@@ -2,6 +2,8 @@
 @using LibraryOfAlexandria.Models
 @using LibraryOfAlexandria.Services
 @rendermode InteractiveServer
+@inject IJSRuntime JS
+
 @inject SteamService Steam
 @inject SteamSpyService SteamSpy
 
@@ -55,6 +57,24 @@
                 <span class="tag">@t</span>
             }
         </div>
+
+        <div>
+            Your System Specifications
+            <ul>
+                <li>
+                    <strong> Platform: </strong> @platform
+                </li>
+                <li>
+                    <strong> Cores: </strong> @cores
+                </li>
+                <li>
+                    <strong>Memory: </strong> @deviceMemory
+                </li>
+                <li>
+                    <strong>User Agent: </strong> @userAgent
+                </li>
+            </ul>
+        </div>
     </aside>
 }
 
@@ -84,6 +104,12 @@
 
     /// <summary>App IDs whose achievements and tags are already loaded, so we never refetch.</summary>
     readonly HashSet<int> loadedIds = new();
+
+    ///<summary> The four fields below are all for the system specs
+    private string platform = "Unknown";
+    private string deviceMemory = "Unknown";
+    private string userAgent = "Unknown ";
+    private int cores = 0;
 
     #endregion
 
@@ -125,6 +151,7 @@
         loadingDetails = true;
         StateHasChanged();
 
+
         try
         {
             var ach = await Steam.GetAchievementsAsync(steamId, g.AppId);
@@ -133,6 +160,13 @@
                 g.AchievementsEarned = ach.Value.Earned;
                 g.AchievementsTotal = ach.Value.Total;
             }
+
+            platform = await JS.InvokeAsync<string>("eval", "navigator.platform");
+            userAgent = await JS.InvokeAsync<string>("eval", "navigator.userAgent");
+            cores = await JS.InvokeAsync<int>("eval", "navigator.hardwareConcurrency");
+            var mem = await JS.InvokeAsync<object>("eval", "navigator.deviceMemory");
+            deviceMemory = mem?.ToString() ?? "Unknown";
+
         }
         catch { /* no achievements */ }
 
