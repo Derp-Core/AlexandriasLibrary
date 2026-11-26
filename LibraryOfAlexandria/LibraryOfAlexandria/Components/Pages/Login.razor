@@ -1,0 +1,47 @@
+﻿@using LibraryOfAlexandria.Services;
+@using System.Security.Claims;
+@using Microsoft.AspNetCore.Authentication;
+@using Microsoft.AspNetCore.Authentication.Cookies;
+@inject NavigationManager NavManager;
+@inject UserService UserService;
+
+@page "/login"
+@using LibraryOfAlexandria.Models
+
+<PageTitle>Login</PageTitle>
+
+
+<EditForm Model="user" FormName="LoginForm" OnSubmit="LoginSubmit">
+    <label for="user-name">Username: </label>
+    <InputText id="user-name" @bind-Value="user.UserName" />
+    <br />
+    <label for="password">Password: </label>
+    <InputText id="password" @bind-Value="user.PasswordHash" type="password" />
+    <input type="submit" value="Login" />
+</EditForm>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+    [SupplyParameterFromForm]
+    private User user { get; set; } = new();
+
+    private async Task LoginSubmit()
+    {
+        var userLogingIn = await UserService.ValidationAsync(user.UserName, user.PasswordHash);
+
+        if (userLogingIn == null)
+        {
+            Console.WriteLine("User does not exist");
+            return;
+        }
+        else
+        {
+            List<Claim> claims = new() { new Claim(ClaimTypes.Name, userLogingIn.UserName),  new Claim(ClaimTypes.NameIdentifier, userLogingIn.Id!) };
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext!.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+
+            NavManager.NavigateTo("/library");
+        }
+    }
+} @* Add a way to save the steam id and test *@

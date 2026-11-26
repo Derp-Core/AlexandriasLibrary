@@ -7,9 +7,11 @@ namespace LibraryOfAlexandria.Models
     {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public int? Id { get; set; }
-        public List<OwnedGame> OwnedGames { get; set; }
-        public List<Game> WishListGames { get; set; }
+        public string? Id { get; set; }
+        public string UserName { get; set; }
+        public string PasswordHash { get; set; }
+        public List<OwnedGame>? OwnedGames { get; set; }
+        public List<Game>? WishListGames { get; set; }
         // store user ids here
         public List<string>? FriendsList { get; set; }
     }
