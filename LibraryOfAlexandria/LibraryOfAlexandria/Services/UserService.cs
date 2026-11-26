@@ -38,15 +38,17 @@ namespace LibraryOfAlexandria.Services
         }
 
         // Registration method
-        public async Task RegistrationAsync(User user)
+        public async Task<bool> RegistrationAsync(User user)
         {
+            bool newUserCreated = false;
             var exists = await library.Find(u => u.UserName == user.UserName).FirstOrDefaultAsync();
             if(exists == null)
             {
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(user.PasswordHash);
                 await library.InsertOneAsync(user);
+                newUserCreated = true;
             }
-            // Add return type of bool later to check if username is already taken if there is time.
+            return newUserCreated;
         }
 
         // Validation/Login method
