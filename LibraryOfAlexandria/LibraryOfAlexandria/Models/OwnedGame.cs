@@ -9,5 +9,7 @@
         public int? AchievementsEarned { get; set; }
         public int? AchievementsTotal { get; set; }
         public List<string> Tags { get; set; } = new();
+        /// <summary>Link to the game's Steam store page.</summary>
+        public string StoreUrl => $"https://store.steampowered.com/app/{AppId}";
     }
 }

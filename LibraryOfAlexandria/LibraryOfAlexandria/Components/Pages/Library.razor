@@ -1,82 +1,187 @@
 ﻿@page "/library"
 @using LibraryOfAlexandria.Models
 @using LibraryOfAlexandria.Services
+@using Microsoft.AspNetCore.Components.Authorization
 @rendermode InteractiveServer
-@inject IJSRuntime JS
-
 @inject SteamService Steam
 @inject SteamSpyService SteamSpy
+@inject SteamStoreService Store
+@inject AuthenticationStateProvider Auth
+@inject IJSRuntime JS
 
 <PageTitle>Library</PageTitle>
 
-<input @bind="input" placeholder="SteamID or custom URL name" />
-<button @onclick="Load">Load</button>
-<button @onclick="ToggleView">@(grid ? "Switch to list" : "Switch to grid")</button>
+<div class="library-page @(dark ? "dark" : "")">
 
-<p>@message</p>
-
-<div class="@(grid ? "game-grid" : "game-list")">
-    @foreach (var g in games)
-    {
-        <div class="game-card @(selected?.AppId == g.AppId ? "selected" : "")" @onclick="() => Select(g)">
-            <img src="@g.HeaderUrl" loading="lazy" />
-            <h4>@g.Name</h4>
-            <small>@(g.PlaytimeMinutes / 60) hrs</small>
-        </div>
-    }
-</div>
-
-@if (selected is not null)
-{
-    <aside class="details-panel">
-        <button class="close-btn" @onclick="Close">✕</button>
-        <img src="@selected.HeaderUrl" />
-        <h3>@selected.Name</h3>
-        <p>@(selected.PlaytimeMinutes / 60) hrs played</p>
-
-        @if (loadingDetails)
-        {
-            <p>Loading details...</p>
-        }
-
-        <h5>Achievements</h5>
-        @if (selected.AchievementsTotal is not null)
-        {
-            <progress value="@selected.AchievementsEarned" max="@selected.AchievementsTotal"></progress>
-            <small>@selected.AchievementsEarned / @selected.AchievementsTotal</small>
-        }
-        else if (!loadingDetails)
-        {
-            <p>None, or not visible.</p>
-        }
-
-        <h5>Tags</h5>
-        <div>
-            @foreach (var t in selected.Tags)
+    @* ===== Header: title, login, theme ===== *@
+    <header class="page-header">
+        <h1>Alexandria's Library</h1>
+        <div class="header-actions">
+            @if (loggedInId is null)
             {
-                <span class="tag">@t</span>
+                <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
+            }
+            else
+            {
+                <span class="muted">Logged in as @loggedInId</span>
+                <a class="btn-link-pill" href="/steam/logout" data-enhance-nav="false">Log out</a>
+            }
+            <button class="pill" @onclick="ToggleTheme">@(dark ? "Light mode" : "Dark mode")</button>
+        </div>
+    </header>
+
+    @* ===== Toolbar: lookup, search, sort, view ===== *@
+    <div class="toolbar">
+        <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
+        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button>
+        <input class="grow" @bind="search" @bind:event="oninput" placeholder="Search your games..." />
+        <select @bind="sortBy">
+            <option value="name">Name (A-Z)</option>
+            <option value="most">Most played</option>
+            <option value="least">Least played</option>
+        </select>
+        <button class="pill" @onclick="ToggleView">@(grid ? "List view" : "Grid view")</button>
+    </div>
+
+    @if (loadingLibrary)
+    {
+        <div class="spinner"></div>
+    }
+    <p class="muted">@message</p>
+    @if (games.Count > 0)
+    {
+        <p class="muted">Showing @VisibleGames.Count() of @games.Count games</p>
+    }
+
+    @* ===== My PC: detected values, all editable ===== *@
+    <details class="my-pc">
+        <summary>My PC (used for the system check)</summary>
+        <div class="my-pc-fields">
+            <label>RAM (GB) <input type="number" @bind="mySystem.RamGb" /></label>
+            <label>Free storage (GB) <input type="number" @bind="mySystem.FreeStorageGb" /></label>
+            <label>GPU <input @bind="mySystem.Gpu" /></label>
+            <label>CPU threads <input type="number" @bind="mySystem.Cores" /></label>
+        </div>
+        <small class="muted">
+            Detected automatically where the browser allows it. RAM is capped at 8 GB by browsers
+            and storage can't be detected at all, so please check those two.
+        </small>
+    </details>
+
+    @* ===== Two columns: games on the left, details on the right ===== *@
+    <div class="library-layout @(selected is not null ? "has-details" : "")">
+
+        @* ----- Left: game cards ----- *@
+        <div class="@(grid ? "game-grid" : "game-list")">
+            @foreach (var g in VisibleGames)
+            {
+                <div class="game-card @(selected?.AppId == g.AppId ? "selected" : "")" @onclick="() => Select(g)">
+                    <img src="@g.HeaderUrl" loading="lazy" />
+                    <div class="card-info">
+                        <h4>@g.Name</h4>
+                        <small class="muted">@FormatHours(g.PlaytimeMinutes)</small>
+                    </div>
+                </div>
             }
         </div>
 
-        <div>
-            Your System Specifications
-            <ul>
-                <li>
-                    <strong> Platform: </strong> @platform
-                </li>
-                <li>
-                    <strong> Cores: </strong> @cores
-                </li>
-                <li>
-                    <strong>Memory: </strong> @deviceMemory
-                </li>
-                <li>
-                    <strong>User Agent: </strong> @userAgent
-                </li>
-            </ul>
-        </div>
-    </aside>
-}
+        @* ----- Right: details panel, only shown when a game is selected ----- *@
+        @if (selected is not null)
+        {
+            <aside class="details-panel">
+                <button class="close-btn" @onclick="Close">✕</button>
+                <img src="@selected.HeaderUrl" />
+                <h3>@selected.Name</h3>
+                <p class="muted">@FormatHours(selected.PlaytimeMinutes) played</p>
+                <a class="btn-link-pill" href="@selected.StoreUrl" target="_blank" rel="noopener">View on Steam</a>
+
+                @if (loadingDetails)
+                {
+                    <div class="spinner"></div>
+                }
+
+                <h5>Achievements</h5>
+                @if (selected.AchievementsTotal is not null && selected.AchievementsTotal > 0)
+                {
+                    var pct = selected.AchievementsEarned * 100 / selected.AchievementsTotal;
+                    <progress value="@selected.AchievementsEarned" max="@selected.AchievementsTotal"></progress>
+                    <small>@selected.AchievementsEarned / @selected.AchievementsTotal (@pct%)</small>
+                }
+                else if (!loadingDetails)
+                {
+                    <p class="muted">None, or not visible.</p>
+                }
+
+                <h5>Tags</h5>
+                <div>
+                    @foreach (var t in selected.Tags)
+                    {
+                        <span class="tag">@t</span>
+                    }
+                </div>
+
+                <h5>System check</h5>
+                @if (requirementsError != "")
+                {
+                    <p style="color:#e5484d">Requirements error: @requirementsError</p>
+                }
+
+                @if (!loadingDetails && requirements?.Minimum is null)
+                {
+                    <p class="muted">No requirements listed on Steam.</p>
+                }
+                else if (requirements?.Minimum is not null)
+                {
+                    var min = requirements.Minimum;
+                    var rec = requirements.Recommended;
+
+                    <p class="verdict">@OverallVerdict(min, rec)</p>
+
+                    <table class="req-table">
+                        <tr><th></th><th>Minimum</th><th>Recommended</th><th>You have</th></tr>
+                        <tr>
+                            <td>RAM</td>
+                            <td>@Needs(min.RamGb, min.Memory) @Mark(min.RamGb, mySystem.RamGb)</td>
+                            <td>@(rec is null ? "-" : $"{Needs(rec.RamGb, rec.Memory)} {Mark(rec.RamGb, mySystem.RamGb)}")</td>
+                            <td>@mySystem.RamGb GB</td>
+                        </tr>
+                        <tr>
+                            <td>Storage</td>
+                            <td>@Needs(min.StorageGb, min.Storage) @Mark(min.StorageGb, mySystem.FreeStorageGb)</td>
+                            <td>@(rec is null ? "-" : $"{Needs(rec.StorageGb, rec.Storage)} {Mark(rec.StorageGb, mySystem.FreeStorageGb)}")</td>
+                            <td>@mySystem.FreeStorageGb GB</td>
+                        </tr>
+                        <tr>
+                            <td>GPU</td>
+                            <td>@(min.Graphics ?? "?")</td>
+                            <td>@(rec?.Graphics ?? "-")</td>
+                            <td>@mySystem.Gpu</td>
+                        </tr>
+                        <tr>
+                            <td>CPU</td>
+                            <td>@(min.Processor ?? "?")</td>
+                            <td>@(rec?.Processor ?? "-")</td>
+                            <td>@mySystem.Cores threads</td>
+                        </tr>
+                    </table>
+                    <small class="muted">GPU and CPU aren't scored automatically. Compare those two by eye.</small>
+
+                    <details>
+                        <summary>Full minimum text</summary>
+                        <p>@min.RawText</p>
+                    </details>
+                    @if (rec is not null)
+                    {
+                        <details>
+                            <summary>Full recommended text</summary>
+                            <p>@rec.RawText</p>
+                        </details>
+                    }
+                }
+            </aside>
+        }
+    </div>
+</div>
 
 @code {
     #region Fields
@@ -84,11 +189,20 @@
     /// <summary>Text the user typed: a SteamID, custom name, or profile link.</summary>
     string input = "";
 
-    /// <summary>Status or error text shown under the buttons.</summary>
+    /// <summary>Status or error text shown under the toolbar.</summary>
     string message = "";
 
     /// <summary>True for grid view, false for list view.</summary>
     bool grid = true;
+
+    /// <summary>True for the dark theme.</summary>
+    bool dark = true;
+
+    /// <summary>Title search text.</summary>
+    string search = "";
+
+    /// <summary>Sort choice: "name", "most", or "least".</summary>
+    string sortBy = "name";
 
     /// <summary>The resolved SteamID64 of the loaded user.</summary>
     string steamId = "";
@@ -96,20 +210,94 @@
     /// <summary>The loaded library.</summary>
     List<OwnedGame> games = new();
 
-    /// <summary>The game whose sidebar is open, or null if closed.</summary>
+    /// <summary>The game whose details panel is open, or null if closed.</summary>
     OwnedGame? selected;
 
-    /// <summary>True while the sidebar details are loading.</summary>
+    /// <summary>Requirements for the selected game, or null if none are listed.</summary>
+    GameRequirements? requirements;
+
+    /// <summary>Error text from the last requirements fetch, or empty if it worked.</summary>
+    string requirementsError = "";
+
+    /// <summary>True while the library is loading.</summary>
+    bool loadingLibrary = false;
+
+    /// <summary>True while the panel details are loading.</summary>
     bool loadingDetails = false;
 
-    /// <summary>App IDs whose achievements and tags are already loaded, so we never refetch.</summary>
+    /// <summary>The user's PC specs, detected and edited by hand.</summary>
+    UserSystem mySystem = new();
+
+    /// <summary>App IDs whose details are already loaded, so we never refetch.</summary>
     readonly HashSet<int> loadedIds = new();
 
-    ///<summary> The four fields below are all for the system specs
-    private string platform = "Unknown";
-    private string deviceMemory = "Unknown";
-    private string userAgent = "Unknown ";
-    private int cores = 0;
+    /// <summary>Requirements already fetched, by app ID.</summary>
+    readonly Dictionary<int, GameRequirements?> requirementsByApp = new();
+
+    #endregion
+
+    #region Filtering and sorting
+
+    /// <summary>The games to show: filtered by the search box and ordered by the sort choice.</summary>
+    IEnumerable<OwnedGame> VisibleGames
+    {
+        get
+        {
+            var list = games.Where(g =>
+                search == "" || g.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+            return sortBy switch
+            {
+                "most" => list.OrderByDescending(g => g.PlaytimeMinutes),
+                "least" => list.OrderBy(g => g.PlaytimeMinutes),
+                _ => list.OrderBy(g => g.Name)
+            };
+        }
+    }
+
+    /// <summary>Formats minutes as "45 min" or "12.5 hrs".</summary>
+    static string FormatHours(int minutes) =>
+        minutes < 60 ? $"{minutes} min" : $"{minutes / 60.0:0.#} hrs";
+
+    #endregion
+
+    #region Login
+
+    /// <summary>SteamID64 of the logged-in user, or null if logged out.</summary>
+    string? loggedInId;
+
+    /// <summary>Reads the Steam ID from the login cookie and auto-loads that user's library.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await Auth.GetAuthenticationStateAsync();
+        var claim = state.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        loggedInId = claim?.Split('/').Last();
+
+        if (loggedInId is not null)
+        {
+            input = loggedInId;
+            await Load();
+        }
+    }
+
+    #endregion
+
+    #region Hardware detection
+
+    /// <summary>Reads the browser's hardware info once, after the first interactive render.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            mySystem = await JS.InvokeAsync<UserSystem>("hwInfo.get");
+            mySystem.RamGb = mySystem.DeviceMemory;   // starting guess, the user confirms it
+        }
+        catch { /* leave blank so the user types it in */ }
+
+        StateHasChanged();
+    }
 
     #endregion
 
@@ -118,39 +306,51 @@
     /// <summary>Switches between grid and list layout.</summary>
     void ToggleView() => grid = !grid;
 
+    /// <summary>Switches between light and dark theme.</summary>
+    void ToggleTheme() => dark = !dark;
+
     #endregion
 
     #region Loading
 
-    /// <summary>
-    /// Resolves the typed input to a SteamID and loads that user's owned games.
-    /// </summary>
+    /// <summary>Resolves the typed input to a SteamID and loads that user's owned games.</summary>
     async Task Load()
     {
-        var id = await Steam.ResolveSteamIdAsync(input);
-        if (id is null) { message = "User not found."; return; }
-        steamId = id;
-        games = await Steam.GetOwnedGamesAsync(id);
-        loadedIds.Clear();
-        message = games.Count == 0 ? "No games found. Is the profile public?" : "";
-        Close();
+        loadingLibrary = true;
+        message = "";
+        try
+        {
+            var id = await Steam.ResolveSteamIdAsync(input);
+            if (id is null) { message = "User not found."; return; }
+            steamId = id;
+            games = await Steam.GetOwnedGamesAsync(id);
+            loadedIds.Clear();
+            message = games.Count == 0 ? "No games found. Is the profile public?" : "";
+            Close();
+        }
+        catch (Exception ex)
+        {
+            message = $"Could not load the library: {ex.Message}";
+        }
+        finally
+        {
+            loadingLibrary = false;
+        }
     }
 
     #endregion
 
-    #region Sidebar
+    #region Details panel
 
-    /// <summary>
-    /// Opens the sidebar for a game and loads its achievements and tags once.
-    /// </summary>
+    /// <summary>Opens the panel for a game and loads achievements, tags, and requirements once.</summary>
     async Task Select(OwnedGame g)
     {
         selected = g;
+        requirements = requirementsByApp.GetValueOrDefault(g.AppId);
         if (loadedIds.Contains(g.AppId)) return;
 
         loadingDetails = true;
         StateHasChanged();
-
 
         try
         {
@@ -160,25 +360,65 @@
                 g.AchievementsEarned = ach.Value.Earned;
                 g.AchievementsTotal = ach.Value.Total;
             }
-
-            platform = await JS.InvokeAsync<string>("eval", "navigator.platform");
-            userAgent = await JS.InvokeAsync<string>("eval", "navigator.userAgent");
-            cores = await JS.InvokeAsync<int>("eval", "navigator.hardwareConcurrency");
-            var mem = await JS.InvokeAsync<object>("eval", "navigator.deviceMemory");
-            deviceMemory = mem?.ToString() ?? "Unknown";
-
         }
         catch { /* no achievements */ }
 
         try { g.Tags = await SteamSpy.GetTopTagsAsync(g.AppId); }
         catch { /* leave tags empty */ }
 
-        loadedIds.Add(g.AppId);
+        requirementsError = "";
+        try { requirementsByApp[g.AppId] = await Store.GetRequirementsAsync(g.AppId); }
+        catch (Exception ex)
+        {
+            requirementsByApp[g.AppId] = null;
+            requirementsError = ex.Message;
+        }
+
+        if (requirementsError == "") loadedIds.Add(g.AppId);   // a failed fetch is retried on the next click
+
+        // Only update the panel if the user hasn't clicked a different game meanwhile
+        if (selected?.AppId == g.AppId)
+            requirements = requirementsByApp[g.AppId];
+
         loadingDetails = false;
     }
 
-    /// <summary>Closes the sidebar.</summary>
-    void Close() => selected = null;
+    /// <summary>Closes the details panel.</summary>
+    void Close()
+    {
+        selected = null;
+        requirements = null;
+    }
+
+    /// <summary>True if the user meets the need, false if not, null if either side is unknown.</summary>
+    static bool? Check(double? needed, double have) =>
+        needed is null || have <= 0 ? null : have >= needed;
+
+    /// <summary>Shows ✔, ✘, or ? for one requirement.</summary>
+    static string Mark(double? needed, double have) =>
+        Check(needed, have) switch { true => "✔", false => "✘", null => "?" };
+
+    /// <summary>Shows the parsed size, or the raw Steam text when it couldn't be parsed.</summary>
+    static string Needs(double? parsed, string? text) =>
+        parsed is null ? (text ?? "?") : $"{parsed:0.#} GB";
+
+    /// <summary>One-line summary of whether the PC meets the game's RAM and storage needs.</summary>
+    string OverallVerdict(RequirementSet min, RequirementSet? rec)
+    {
+        bool? ramMin = Check(min.RamGb, mySystem.RamGb);
+        bool? stoMin = Check(min.StorageGb, mySystem.FreeStorageGb);
+
+        if (ramMin == false || stoMin == false) return "✘ Below the minimum for RAM or storage";
+        if (ramMin == null || stoMin == null)
+            return "? Can't tell yet. Fill in My PC, or the requirements couldn't be read";
+
+        bool? ramRec = Check(rec?.RamGb, mySystem.RamGb);
+        bool? stoRec = Check(rec?.StorageGb, mySystem.FreeStorageGb);
+
+        if (rec is not null && ramRec == true && stoRec == true) return "✔ Meets the recommended RAM and storage";
+        if (ramRec == false || stoRec == false) return "✔ Meets the minimum, below recommended";
+        return "✔ Meets the minimum RAM and storage";
+    }
 
     #endregion
 

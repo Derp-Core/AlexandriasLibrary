@@ -85,28 +85,54 @@ h1:focus {
     max-width: 100%;
 }
 /* #endregion */
-/* #region Game cards and sidebar */
+/* #region Game cards and details panel */
+.top-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+    .top-bar input {
+        flex: 1;
+        max-width: 420px;
+        padding: 6px 10px;
+    }
+
 .game-card {
     cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
 }
+
+    .game-card:hover {
+        transform: translateY(-2px);
+    }
 
     .game-card.selected {
         outline: 2px solid #258cfb;
     }
 
+.library-layout {
+    display: block;
+}
+
+    .library-layout.has-details {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 16px;
+        align-items: start;
+    }
+
 .details-panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 360px;
-    max-width: 90vw;
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
     overflow-y: auto;
     padding: 16px;
     background: #fff;
     color: #222;
-    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.25);
-    z-index: 100;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
     .details-panel img {
@@ -115,5 +141,259 @@ h1:focus {
 
 .close-btn {
     float: right;
+}
+
+@media (max-width: 800px) {
+    .library-layout.has-details {
+        grid-template-columns: 1fr;
+    }
+}
+/* #endregion */
+/* #region My PC and requirements table */
+.my-pc {
+    margin: 8px 0 16px;
+}
+
+    .my-pc summary {
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+.my-pc-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 8px 0;
+}
+
+    .my-pc-fields label {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.85rem;
+    }
+
+    .my-pc-fields input {
+        padding: 4px 8px;
+        width: 160px;
+    }
+
+.req-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+    .req-table th, .req-table td {
+        text-align: left;
+        padding: 4px 6px;
+        border-bottom: 1px solid #ddd;
+        vertical-align: top;
+    }
+/* #endregion */
+/* #region Verdict */
+.verdict {
+    font-weight: 600;
+    margin: 4px 0 8px;
+}
+/* #endregion */
+
+/* #region Library theme */
+.library-page {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #6b7385;
+    --border: #dde1e8;
+    --accent: #2f7cf6;
+    --tag-bg: #e6edfb;
+    --tag-text: #1d3f8f;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+    .library-page.dark {
+        --bg: #141821;
+        --surface: #1e2431;
+        --text: #e8ebf2;
+        --muted: #9aa3b5;
+        --border: #2d3548;
+        --accent: #5b9bff;
+        --tag-bg: #2a3555;
+        --tag-text: #cfdcff;
+    }
+
+    .library-page .muted {
+        color: var(--muted);
+    }
+
+    .library-page a {
+        color: var(--accent);
+    }
+
+/* Header and toolbar */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 1.6rem;
+    }
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+    .toolbar .grow {
+        flex: 1;
+        min-width: 180px;
+    }
+
+.library-page input, .library-page select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+
+.pill, .btn-link-pill {
+    background: var(--surface);
+    color: var(--text) !important;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+    .pill:hover, .btn-link-pill:hover {
+        border-color: var(--accent);
+    }
+
+    .pill.primary {
+        background: var(--accent);
+        color: #fff !important;
+        border-color: var(--accent);
+    }
+
+    .pill:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+/* Cards */
+.library-page .game-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+    .library-page .game-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .library-page .game-card.selected {
+        outline: 2px solid var(--accent);
+    }
+
+    .library-page .game-card img {
+        display: block;
+        width: 100%;
+    }
+
+.card-info {
+    padding: 8px 10px;
+}
+
+    .card-info h4 {
+        margin: 0 0 2px;
+        font-size: 0.95rem;
+    }
+
+.library-page .game-list .game-card img {
+    width: 140px;
+}
+
+/* Details panel */
+.library-page .details-panel {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+    .library-page .details-panel h5 {
+        margin: 16px 0 6px;
+    }
+
+.library-page .close-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.library-page .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+}
+
+.library-page progress {
+    width: 100%;
+    height: 10px;
+    accent-color: var(--accent);
+}
+
+/* My PC and requirements */
+.library-page .my-pc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 8px 0 16px;
+}
+
+.library-page .req-table th, .library-page .req-table td {
+    border-bottom: 1px solid var(--border);
+}
+
+/* Spinner */
+.spinner {
+    width: 22px;
+    height: 22px;
+    margin: 8px 0;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 /* #endregion */
