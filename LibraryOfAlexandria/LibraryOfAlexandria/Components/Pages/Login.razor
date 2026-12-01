@@ -37,7 +37,10 @@
         }
         else
         {
-            List<Claim> claims = new() { new Claim(ClaimTypes.Name, userLogingIn.UserName),  new Claim(ClaimTypes.NameIdentifier, userLogingIn.Id!) };
+            List<Claim> claims = new() {
+                new Claim(ClaimTypes.Name, userLogingIn.UserName), 
+                new Claim(ClaimTypes.NameIdentifier, userLogingIn.SteamId)
+            };
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext!.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 

@@ -10,7 +10,7 @@ namespace LibraryOfAlexandria.Services
 
         public UserService(IMongoClient mongoClient, IConfiguration config)
         {
-            string databaseName = config["MongoDb:DatabaseName"] ?? "LibraryOfAlexandria";
+            string databaseName = config["MongoDB:DatabaseName"] ?? "LibraryOfAlexandria";
             var database = mongoClient.GetDatabase(databaseName);
             library = database.GetCollection<User>("Library");
         }

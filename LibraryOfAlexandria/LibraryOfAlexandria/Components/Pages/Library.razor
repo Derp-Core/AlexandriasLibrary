@@ -265,13 +265,17 @@
 
     /// <summary>SteamID64 of the logged-in user, or null if logged out.</summary>
     string? loggedInId;
+    string? loggedInUser;
 
     /// <summary>Reads the Steam ID from the login cookie and auto-loads that user's library.</summary>
     protected override async Task OnInitializedAsync()
     {
         var state = await Auth.GetAuthenticationStateAsync();
-        var claim = state.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        loggedInId = claim?.Split('/').Last();
+        if(state.User.Identity?.IsAuthenticated == true)
+        {
+            loggedInUser = state.User.FindFirst(System.Security.Claims.ClaimTypes.Name)!.Value;
+            loggedInId = state.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value.Split('/').Last();
+        }
 
         if (loggedInId is not null)
         {

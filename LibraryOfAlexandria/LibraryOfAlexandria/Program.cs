@@ -12,7 +12,7 @@ builder.Services.AddHttpClient<SteamStoreService>();
 builder.Services.AddHttpClient<SteamService>();
 builder.Services.AddHttpClient<SteamSpyService>();
 builder.Services.AddSingleton<IMongoClient>(_ =>
-    new MongoClient(builder.Configuration["Mongo:ConnectionString"]));
+    new MongoClient(builder.Configuration["MongoDB:ConnectionString"]));
 #endregion
 
 // Add services to the container.

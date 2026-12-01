@@ -11,12 +11,17 @@
 <PageTitle>Sign Up</PageTitle>
 
 
-<EditForm Model="newUser" FormName="RegistrationForm" OnSubmit="RegisterSubmit">
+<EditForm Model="newUser" FormName="RegistrationForm" OnValidSubmit="RegisterSubmit">
+    <DataAnnotationsValidator/>
     <label for="user-name">Username: </label>
     <InputText id="user-name" @bind-Value="newUser.UserName" />
     <br />
     <label for="password">Password: </label>
     <InputText id="password" @bind-Value="newUser.PasswordHash" type="password" />
+    <br />
+    <label for="steam-id">Steam ID: </label>
+    <InputText id="steam-id" @bind-Value="newUser.SteamId" />
+    <br />
     <input type="submit" value="Sign Up" />
 </EditForm>
 
@@ -32,7 +37,10 @@
 
         if(operationWorked)
         {
-            List<Claim> claims = new() { new Claim(ClaimTypes.Name, newUser.UserName), new Claim(ClaimTypes.NameIdentifier, newUser.Id!) };
+            List<Claim> claims = new() {
+                new Claim(ClaimTypes.Name, newUser.UserName),
+                new Claim(ClaimTypes.NameIdentifier, newUser.SteamId),
+            };
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext!.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
@@ -44,4 +52,4 @@
             return;
         }
     }
-} @* Add a way to save the steam id and test *@
+}
