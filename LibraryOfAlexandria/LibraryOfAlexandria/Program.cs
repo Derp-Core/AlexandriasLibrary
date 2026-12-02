@@ -20,6 +20,7 @@ var mongoConnectionString = builder.Configuration["MongoDb:ConnectionString"];
 builder.Services.AddSingleton<IMongoClient>(new MongoClient(mongoConnectionString));
 
 builder.Services.AddScoped<UserService>();
+builder.Services.AddSingleton<CompletionService>();
 
 var app = builder.Build();
 

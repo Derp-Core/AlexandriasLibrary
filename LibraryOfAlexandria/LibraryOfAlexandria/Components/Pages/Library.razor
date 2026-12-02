@@ -1,9 +1,17 @@
 ﻿@page "/library"
+@implements IDisposable
 @using LibraryOfAlexandria.Models
 @using LibraryOfAlexandria.Services
 @rendermode InteractiveServer
 @inject SteamService Steam
 @inject SteamSpyService SteamSpy
+<<<<<<< Updated upstream
+=======
+@inject SteamStoreService Store
+@inject CompletionService Completion
+@inject AuthenticationStateProvider Auth
+@inject IJSRuntime JS
+>>>>>>> Stashed changes
 
 <input @bind="input" placeholder="SteamID or custom URL name" />
 <button @onclick="Load">Load</button>
@@ -13,6 +21,7 @@
 
 <p>@message</p>
 
+<<<<<<< Updated upstream
 <div class="@(grid ? "game-grid" : "game-list")">
     @foreach (var g in games)
     {
@@ -25,6 +34,187 @@
                 <div>
                     <progress value="@g.AchievementsEarned" max="@g.AchievementsTotal"></progress>
                     <small>@g.AchievementsEarned / @g.AchievementsTotal</small>
+=======
+    @* ===== Header: title, login, theme ===== *@
+    <header class="page-header">
+        <h1>Alexandria's Library</h1>
+        <div class="header-actions">
+            @if (loggedInId is null)
+            {
+                <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
+            }
+            else
+            {
+                <span class="muted">Logged in as @loggedInId</span>
+                <a class="btn-link-pill" href="/steam/logout" data-enhance-nav="false">Log out</a>
+            }
+            <button class="pill" @onclick="ToggleTheme">@(dark ? "Light mode" : "Dark mode")</button>
+        </div>
+    </header>
+
+    @* ===== Toolbar: lookup, search, sort, view ===== *@
+    <div class="toolbar">
+        <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
+        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button>
+        <input class="grow" @bind="search" @bind:event="oninput" placeholder="Search your games..." />
+        <select @bind="sortBy">
+            <option value="name">Name (A-Z)</option>
+            <option value="most">Most played</option>
+            <option value="least">Least played</option>
+        </select>
+        <button class="pill" @onclick="ToggleView">@(grid ? "List view" : "Grid view")</button>
+        <button class="pill" @onclick="TogglePicker">Random picker</button>
+    </div>
+
+    @if (loadingLibrary)
+    {
+        <div class="spinner"></div>
+    }
+    <p class="muted">@message</p>
+
+    @* ===== Filters: status, tag chips, tag search, played filter ===== *@
+    @if (games.Count > 0)
+    {
+        <div class="filter-bar">
+            <div class="filter-row">
+                <select @bind="statusFilter">
+                    <option value="all">Any status</option>
+                    @foreach (var s in CompletionStatuses.All)
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </select>
+                <input class="grow" @bind="tagSearch" @bind:event="oninput" placeholder="Search tags (for example co-op)..." />
+                <select @bind="playFilter">
+                    <option value="all">Played and unplayed</option>
+                    <option value="played">Played only</option>
+                    <option value="unplayed">Unplayed only</option>
+                </select>
+                <label class="check"><input type="checkbox" @bind="matchAll" /> Match all selected tags</label>
+                <button class="pill" @onclick="ClearFilters">Clear filters</button>
+            </div>
+
+            @if (loadingTags)
+            {
+                <small class="muted">Loading tags: @tagsDone / @games.Count (tag filters update as they arrive)</small>
+            }
+            @if (loadingAchievements)
+            {
+                <small class="muted">Loading achievements: @achievementsDone / @games.Count (automatic statuses update as they arrive)</small>
+            }
+
+            <div class="chips">
+                @foreach (var (tag, count) in ChipTags)
+                {
+                    <button class="chip @(selectedTags.Contains(tag) ? "on" : "")" @onclick="() => ToggleTag(tag)">
+                        @tag <span class="count">@count</span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <p class="muted">Showing @VisibleGames.Count() of @games.Count games</p>
+    }
+    @* ===== Random picker ===== *@
+    @if (showPicker && games.Count > 0)
+    {
+        <RandomPicker Games="games"
+                      StillLoading="@(loadingTags || loadingAchievements)"
+                      OnOpen="OpenFromPicker"
+                      OnClose="ClosePicker" />
+    }
+    @* ===== My PC: detected values, all editable ===== *@
+    <details class="my-pc">
+        <summary>My PC (used for the system check)</summary>
+        <div class="my-pc-fields">
+            <label>RAM (GB) <input type="number" @bind="mySystem.RamGb" /></label>
+            <label>Free storage (GB) <input type="number" @bind="mySystem.FreeStorageGb" /></label>
+            <label>GPU <input @bind="mySystem.Gpu" /></label>
+            <label>CPU threads <input type="number" @bind="mySystem.Cores" /></label>
+        </div>
+        <small class="muted">
+            Detected automatically where the browser allows it. RAM is capped at 8 GB by browsers
+            and storage can't be detected at all, so please check those two.
+        </small>
+    </details>
+
+    @* ===== Two columns: games on the left, details on the right ===== *@
+    <div class="library-layout @(selected is not null ? "has-details" : "")">
+
+        @* ----- Left: game cards ----- *@
+        <div class="@(grid ? "game-grid" : "game-list")">
+            @foreach (var g in VisibleGames)
+            {
+                <div class="game-card @(selected?.AppId == g.AppId ? "selected" : "")" @onclick="() => Select(g)">
+                    <img src="@g.HeaderUrl" loading="lazy" />
+                    <div class="card-info">
+                        <h4>@g.Name</h4>
+                        <small class="muted">@FormatHours(g.PlaytimeMinutes)</small>
+                        <span class="status-badge @CompletionStatuses.CssClass(g.Status)">@g.Status</span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* ----- Right: details panel, only shown when a game is selected ----- *@
+        @if (selected is not null)
+        {
+            <aside class="details-panel">
+                <button class="close-btn" @onclick="Close">✕</button>
+                <img src="@selected.HeaderUrl" />
+                <h3>@selected.Name</h3>
+                <p class="muted">@FormatHours(selected.PlaytimeMinutes) played</p>
+                <a class="btn-link-pill" href="@selected.StoreUrl" target="_blank" rel="noopener">View on Steam</a>
+
+                @if (loadingDetails)
+                {
+                    <div class="spinner"></div>
+                }
+
+                <h5>Completion</h5>
+                <p>
+                    <span class="status-badge @CompletionStatuses.CssClass(selected.Status)">@selected.Status</span>
+                    <small class="muted">@(selected.IsManual ? "Set by you" : "Automatic")</small>
+                </p>
+                @if (CanEditStatus)
+                {
+                    <select value="@(selected.ManualStatus ?? "auto")" @onchange="SetStatus">
+                        <option value="auto">Automatic (currently @selected.AutoStatus)</option>
+                        @foreach (var s in CompletionStatuses.All)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                    @if (selected.IsManual)
+                    {
+                        <br />
+                        <small class="muted">This no longer updates on its own. Choose Automatic to go back.</small>
+                    }
+                }
+                else
+                {
+                    <small class="muted">Log in as this user to change a game's status.</small>
+                }
+
+                <h5>Achievements</h5>
+                @if (selected.AchievementsTotal is not null && selected.AchievementsTotal > 0)
+                {
+                    var pct = selected.AchievementsEarned * 100 / selected.AchievementsTotal;
+                    <progress value="@selected.AchievementsEarned" max="@selected.AchievementsTotal"></progress>
+                    <small>@selected.AchievementsEarned / @selected.AchievementsTotal (@pct%)</small>
+                }
+                else if (!loadingDetails)
+                {
+                    <p class="muted">None, or not visible.</p>
+                }
+
+                <h5>Tags <small class="muted">(click one to filter)</small></h5>
+                <div>
+                    @foreach (var t in selected.Tags)
+                    {
+                        <span class="tag clickable @(selectedTags.Contains(t) ? "on" : "")" @onclick="() => ToggleTag(t)">@t</span>
+                    }
+>>>>>>> Stashed changes
                 </div>
             }
             <div>
@@ -44,6 +234,7 @@
     string progress = "";
     List<OwnedGame> games = new();
 
+<<<<<<< Updated upstream
     async Task Load()
     {
         var id = await Steam.ResolveSteamIdAsync(input);
@@ -57,6 +248,363 @@
     #region View
         /// <summary>Switches between grid and list layout.</summary>
         void ToggleView() => grid = !grid;
+=======
+    /// <summary>The game whose details panel is open, or null if closed.</summary>
+    OwnedGame? selected;
+
+    /// <summary>Requirements for the selected game, or null if none are listed.</summary>
+    GameRequirements? requirements;
+
+    /// <summary>Error text from the last requirements fetch, or empty if it worked.</summary>
+    string requirementsError = "";
+
+    /// <summary>True while the library is loading.</summary>
+    bool loadingLibrary = false;
+
+    /// <summary>True while the panel details are loading.</summary>
+    bool loadingDetails = false;
+
+    /// <summary>The user's PC specs, detected and edited by hand.</summary>
+    UserSystem mySystem = new();
+
+    /// <summary>App IDs whose details are already loaded, so we never refetch.</summary>
+    readonly HashSet<int> loadedIds = new();
+
+    /// <summary>Requirements already fetched, by app ID.</summary>
+    readonly Dictionary<int, GameRequirements?> requirementsByApp = new();
+
+    #endregion
+
+    #region Filter fields
+
+    /// <summary>Text typed into the tag search box.</summary>
+    string tagSearch = "";
+
+    /// <summary>The tags currently selected as filters.</summary>
+    readonly HashSet<string> selectedTags = new();
+
+    /// <summary>True: a game needs every selected tag. False: any one selected tag is enough.</summary>
+    bool matchAll = true;
+
+    /// <summary>Played filter: "all", "played", or "unplayed".</summary>
+    string playFilter = "all";
+
+    /// <summary>Completion status filter: "all" or one of the CompletionStatuses.</summary>
+    string statusFilter = "all";
+
+    /// <summary>True while tags are loading in the background.</summary>
+    bool loadingTags = false;
+
+    /// <summary>How many games the background tag loader has finished.</summary>
+    int tagsDone = 0;
+
+    /// <summary>True while achievements are loading in the background.</summary>
+    bool loadingAchievements = false;
+
+    /// <summary>How many games the background achievement loader has finished.</summary>
+    int achievementsDone = 0;
+
+    /// <summary>Lets us stop the background loaders when a new library loads or the page closes.</summary>
+    CancellationTokenSource? tagCts;
+
+    #endregion
+
+    #region Filtering and sorting
+
+    /// <summary>The games to show: filtered by title, status, tags and played state, then sorted.</summary>
+    IEnumerable<OwnedGame> VisibleGames
+    {
+        get
+        {
+            var list = games.Where(g =>
+                search == "" || g.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+            if (statusFilter != "all") list = list.Where(g => g.Status == statusFilter);
+            if (playFilter == "played") list = list.Where(g => g.PlaytimeMinutes > 0);
+            if (playFilter == "unplayed") list = list.Where(g => g.PlaytimeMinutes == 0);
+
+            if (selectedTags.Count > 0)
+            {
+                list = matchAll
+                    ? list.Where(g => selectedTags.All(t => g.Tags.Contains(t)))
+                    : list.Where(g => selectedTags.Any(t => g.Tags.Contains(t)));
+            }
+
+            return sortBy switch
+            {
+                "most" => list.OrderByDescending(g => g.PlaytimeMinutes),
+                "least" => list.OrderBy(g => g.PlaytimeMinutes),
+                _ => list.OrderBy(g => g.Name)
+            };
+        }
+    }
+
+    /// <summary>
+    /// The tag chips to show: selected tags first, then the most common ones,
+    /// narrowed by the tag search box.
+    /// </summary>
+    IEnumerable<(string Tag, int Count)> ChipTags
+    {
+        get
+        {
+            var counts = games
+                .SelectMany(g => g.Tags)
+                .GroupBy(t => t)
+                .Select(grp => (Tag: grp.Key, Count: grp.Count()))
+                .Where(c => selectedTags.Contains(c.Tag)
+                         || tagSearch == ""
+                         || c.Tag.Contains(tagSearch, StringComparison.OrdinalIgnoreCase));
+
+            return counts
+                .OrderByDescending(c => selectedTags.Contains(c.Tag))
+                .ThenByDescending(c => c.Count)
+                .ThenBy(c => c.Tag)
+                .Take(tagSearch == "" ? 40 : 80);
+        }
+    }
+
+    /// <summary>Adds the tag to the filter, or removes it if it is already selected.</summary>
+    void ToggleTag(string tag)
+    {
+        if (!selectedTags.Remove(tag)) selectedTags.Add(tag);
+    }
+
+    /// <summary>Resets every filter (but not the title search or sort).</summary>
+    void ClearFilters()
+    {
+        selectedTags.Clear();
+        tagSearch = "";
+        playFilter = "all";
+        statusFilter = "all";
+    }
+
+    /// <summary>Formats minutes as "45 min" or "12.5 hrs".</summary>
+    static string FormatHours(int minutes) =>
+        minutes < 60 ? $"{minutes} min" : $"{minutes / 60.0:0.#} hrs";
+
+    #endregion
+
+    #region Login
+
+    /// <summary>SteamID64 of the logged-in user, or null if logged out.</summary>
+    string? loggedInId;
+    string? loggedInUser;
+
+    /// <summary>True only when the logged-in user is looking at their own library.</summary>
+    bool CanEditStatus => loggedInId is not null && loggedInId == steamId;
+
+    /// <summary>Reads the Steam ID from the login cookie and auto-loads that user's library.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await Auth.GetAuthenticationStateAsync();
+        if(state.User.Identity?.IsAuthenticated == true)
+        {
+            loggedInUser = state.User.FindFirst(System.Security.Claims.ClaimTypes.Name)!.Value;
+            loggedInId = state.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value.Split('/').Last();
+        }
+
+        if (loggedInId is not null)
+        {
+            input = loggedInId;
+            await Load();
+        }
+    }
+
+    #endregion
+
+    #region Hardware detection
+
+    /// <summary>Reads the browser's hardware info once, after the first interactive render.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            mySystem = await JS.InvokeAsync<UserSystem>("hwInfo.get");
+            mySystem.RamGb = mySystem.DeviceMemory;   // starting guess, the user confirms it
+        }
+        catch { /* leave blank so the user types it in */ }
+
+        StateHasChanged();
+    }
+
+    #endregion
+
+    #region View
+
+    /// <summary>Switches between grid and list layout.</summary>
+    void ToggleView() => grid = !grid;
+
+    /// <summary>Switches between light and dark theme.</summary>
+    void ToggleTheme() => dark = !dark;
+    /// <summary>True while the random picker is open.</summary>
+    bool showPicker = false;
+
+    /// <summary>Opens or closes the random picker.</summary>
+    void TogglePicker() => showPicker = !showPicker;
+
+    /// <summary>Closes the random picker.</summary>
+    void ClosePicker() => showPicker = false;
+
+    /// <summary>Closes the picker and opens the chosen game in the details panel.</summary>
+    async Task OpenFromPicker(OwnedGame g)
+    {
+        showPicker = false;
+        await Select(g);
+    }
+    #endregion
+
+    #region Loading
+
+    /// <summary>Resolves the typed input to a SteamID and loads that user's owned games.</summary>
+    async Task Load()
+    {
+        loadingLibrary = true;
+        message = "";
+        try
+        {
+            var id = await Steam.ResolveSteamIdAsync(input);
+            if (id is null) { message = "User not found."; return; }
+            steamId = id;
+            games = await Steam.GetOwnedGamesAsync(id);
+            loadedIds.Clear();
+            selectedTags.Clear();
+            message = games.Count == 0 ? "No games found. Is the profile public?" : "";
+            Close();
+
+            // Bring back any statuses the user set by hand
+            foreach (var g in games)
+                g.ManualStatus = Completion.Get(id, g.AppId);
+
+            // Stop any earlier loaders, then start new ones for this library
+            tagCts?.Cancel();
+            tagCts = new CancellationTokenSource();
+            _ = LoadAllTagsAsync(games.ToList(), tagCts.Token);
+            _ = LoadAllAchievementsAsync(games.ToList(), id, tagCts.Token);
+        }
+        catch (Exception ex)
+        {
+            message = $"Could not load the library: {ex.Message}";
+        }
+        finally
+        {
+            loadingLibrary = false;
+        }
+    }
+
+    /// <summary>
+    /// Loads tags for every game in the background. Cached games are instant;
+    /// uncached ones wait one second each to respect SteamSpy's rate limit.
+    /// </summary>
+    async Task LoadAllTagsAsync(List<OwnedGame> list, CancellationToken ct)
+    {
+        loadingTags = true;
+        tagsDone = 0;
+
+        try
+        {
+            foreach (var g in list)
+            {
+                if (ct.IsCancellationRequested) return;
+
+                bool wasCached = SteamSpy.IsCached(g.AppId);
+                try
+                {
+                    g.Tags = await SteamSpy.GetTopTagsAsync(g.AppId);
+                }
+                catch { /* skip games SteamSpy can't answer for */ }
+
+                tagsDone++;
+
+                // Redraw every few games, or every game when each one takes a second anyway
+                if (!wasCached || tagsDone % 20 == 0)
+                    await InvokeAsync(StateHasChanged);
+
+                if (!wasCached) await Task.Delay(1000, ct);
+            }
+        }
+        catch (OperationCanceledException) { /* a new library was loaded, or the page closed */ }
+        finally
+        {
+            if (!ct.IsCancellationRequested)
+            {
+                loadingTags = false;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Loads achievement counts for every game in the background, so automatic
+    /// statuses and filters work without clicking each game.
+    /// </summary>
+    async Task LoadAllAchievementsAsync(List<OwnedGame> list, string forSteamId, CancellationToken ct)
+    {
+        loadingAchievements = true;
+        achievementsDone = 0;
+
+        try
+        {
+            foreach (var g in list)
+            {
+                if (ct.IsCancellationRequested) return;
+
+                try
+                {
+                    var ach = await Steam.GetAchievementsAsync(forSteamId, g.AppId);
+                    if (ach is not null)
+                    {
+                        g.AchievementsEarned = ach.Value.Earned;
+                        g.AchievementsTotal = ach.Value.Total;
+                    }
+                }
+                catch { /* no achievements or not visible */ }
+
+                achievementsDone++;
+                if (achievementsDone % 10 == 0)
+                    await InvokeAsync(StateHasChanged);
+            }
+        }
+        finally
+        {
+            if (!ct.IsCancellationRequested)
+            {
+                loadingAchievements = false;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    /// <summary>Stops the background loaders when the page is closed.</summary>
+    public void Dispose() => tagCts?.Cancel();
+
+    #endregion
+
+    #region Completion status
+
+    /// <summary>
+    /// Saves the status chosen in the dropdown. "auto" removes the manual status,
+    /// so the game goes back to updating on its own.
+    /// </summary>
+    void SetStatus(ChangeEventArgs e)
+    {
+        if (selected is null || !CanEditStatus) return;
+
+        var value = e.Value?.ToString();
+        if (value is null || value == "auto")
+        {
+            Completion.Clear(steamId, selected.AppId);
+            selected.ManualStatus = null;
+        }
+        else
+        {
+            Completion.Set(steamId, selected.AppId, value);
+            selected.ManualStatus = value;
+        }
+    }
+
+>>>>>>> Stashed changes
     #endregion
 
 

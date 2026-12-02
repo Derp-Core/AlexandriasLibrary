@@ -1,0 +1,421 @@
+﻿@using System.Globalization
+@using LibraryOfAlexandria.Models
+@implements IDisposable
+
+<section class="picker">
+
+    @* ===== Header ===== *@
+    <div class="picker-head">
+        <h3>Random game picker</h3>
+        <button class="picker-x" @onclick="Close" disabled="@busy">✕</button>
+    </div>
+
+    @* ===== Filters ===== *@
+    <div class="picker-filters">
+        <label>
+            Status
+            <select @bind="statusFilter" disabled="@busy">
+                <option value="all">Any status</option>
+                @foreach (var s in CompletionStatuses.All)
+                {
+                    <option value="@s">@s</option>
+                }
+            </select>
+        </label>
+        <label>
+            Playtime
+            <select @bind="playFilter" disabled="@busy">
+                <option value="all">Played and unplayed</option>
+                <option value="played">Played only</option>
+                <option value="unplayed">Unplayed only</option>
+            </select>
+        </label>
+        <label>
+            Mode
+            <select @bind="mode" disabled="@busy">
+                <option value="weighted">Weighted</option>
+                <option value="unweighted">Unweighted</option>
+            </select>
+        </label>
+        <label>
+            Cards to show
+            <select @bind="count" disabled="@busy">
+                <option value="6">6</option>
+                <option value="12">12</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="picker-tags">
+        <input list="picker-tag-list" placeholder="Add a tag filter (for example Co-op)"
+               @bind="tagInput" @bind:event="oninput" @onkeydown="TagKey" disabled="@busy" />
+        <button class="picker-btn" @onclick="AddTag" disabled="@busy">Add tag</button>
+        <label class="picker-check">
+            <input type="checkbox" @bind="matchAll" disabled="@busy" /> Match all tags
+        </label>
+        <datalist id="picker-tag-list">
+            @foreach (var t in AllTags)
+            {
+                <option value="@t"></option>
+            }
+        </datalist>
+    </div>
+
+    @if (tagFilter.Count > 0)
+    {
+        <div class="picker-chips">
+            @foreach (var t in tagFilter.ToList())
+            {
+                <button class="picker-chip" @onclick="() => RemoveTag(t)" disabled="@busy">@t ✕</button>
+            }
+        </div>
+    }
+
+    <p class="picker-hint">
+        @if (mode == "weighted")
+        {
+            <span>Weighted: Not started and Playing are more likely. Completed and 100% are less likely.</span>
+        }
+        else
+        {
+            <span>Unweighted: every matching game has the same chance.</span>
+        }
+        @if (StillLoading)
+        {
+            <span> Tags and achievements are still loading, so some statuses and tag filters may be incomplete.</span>
+        }
+    </p>
+
+    @* ===== Go button ===== *@
+    <div class="picker-go-row">
+        <button class="picker-go" @onclick="Start" disabled="@(busy || PoolCount == 0)">
+            @(busy ? "Shuffling..." : "Shuffle and pick")
+        </button>
+        <span class="picker-hint">@PoolCount games match</span>
+    </div>
+
+    <p class="picker-status">@status</p>
+
+    @* ===== The card stage ===== *@
+    @if (cards.Count > 0)
+    {
+        <div class="stage" style="--cw:@(CardW)px; --ch:@(CardH)px; height:@(StageHeight)px">
+            @foreach (var c in cards)
+            {
+                <div @key="c.Game.AppId"
+                     class="pcard @(c.Rank == 1 && showRanks && c.FaceUp ? "winner" : "") @(c.FaceUp && !busy ? "clickable" : "")"
+                     style="left:calc((100% - var(--cw)) * @F(c.X)); top:calc((100% - var(--ch)) * @F(c.Y)); transform:rotate(@(F(c.Rot))deg);"
+                     @onclick="() => Open(c)">
+                    <div class="pcard-inner" style="transform:rotateY(@(c.FaceUp ? 0 : 180)deg)">
+
+                        @* Front: the game *@
+                        <div class="pcard-face pcard-front">
+                            <img src="@c.Game.HeaderUrl" alt="" />
+                            @if (showRanks)
+                            {
+                                <span class="pcard-rank">#@c.Rank</span>
+                            }
+                            <div class="pcard-name">@c.Game.Name</div>
+                        </div>
+
+                        @* Back: the Steam logo *@
+                        <div class="pcard-face pcard-back">
+                            <img src="@SteamLogoUrl" alt="Steam" />
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (topPick is not null && !busy)
+    {
+        <p class="picker-result">
+            Top pick: <strong>@topPick.Name</strong>
+            <button class="picker-btn" @onclick="() => OnOpen.InvokeAsync(topPick)">Open details</button>
+        </p>
+    }
+</section>
+
+@code {
+    #region Parameters
+
+    /// <summary>The user's whole library. The picker applies its own filters to it.</summary>
+    [Parameter] public List<OwnedGame> Games { get; set; } = new();
+
+    /// <summary>True while tags or achievements are still loading in the background.</summary>
+    [Parameter] public bool StillLoading { get; set; }
+
+    /// <summary>Raised when the user clicks a revealed card.</summary>
+    [Parameter] public EventCallback<OwnedGame> OnOpen { get; set; }
+
+    /// <summary>Raised when the user closes the picker.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    #endregion
+
+    #region Settings
+
+    /// <summary>
+    /// The Steam logo shown on the back of each card. If the image doesn't load, save the
+    /// logo to wwwroot/images/steam-logo.svg and change this to "images/steam-logo.svg".
+    /// </summary>
+    const string SteamLogoUrl = "https://store.cloudflare.steamstatic.com/public/shared/images/header/logo_steam.svg";
+
+    /// <summary>Card width in pixels.</summary>
+    const int CardW = 110;
+
+    /// <summary>Card height in pixels.</summary>
+    const int CardH = 154;
+
+    /// <summary>Vertical space between rows of cards in pixels.</summary>
+    const int RowGap = 36;
+
+    /// <summary>Most cards shown in one row.</summary>
+    const int MaxCols = 6;
+
+    /// <summary>
+    /// How likely each status is to be picked in weighted mode.
+    /// Higher means more likely. Anything not listed counts as 1.
+    /// </summary>
+    static readonly Dictionary<string, double> Weights = new()
+    {
+        [CompletionStatuses.NotStarted] = 3.0,
+        [CompletionStatuses.Playing] = 3.0,
+        [CompletionStatuses.NotCurrentlyPlaying] = 1.0,
+        [CompletionStatuses.Dropped] = 1.0,
+        [CompletionStatuses.OnHold] = 1.0,
+        [CompletionStatuses.Completed] = 0.3,
+        [CompletionStatuses.Hundred] = 0.3
+    };
+
+    #endregion
+
+    #region Fields
+
+    /// <summary>One card on the stage.</summary>
+    class PickCard
+    {
+        public OwnedGame Game = null!;
+        public int Rank;
+        public double X, Y;      // 0 to 1 across the stage
+        public double Rot;       // tilt in degrees
+        public bool FaceUp;
+    }
+
+    List<PickCard> cards = new();
+    string statusFilter = "all";
+    string playFilter = "all";
+    string mode = "weighted";
+    int count = 12;
+    string tagInput = "";
+    bool matchAll = true;
+    readonly HashSet<string> tagFilter = new();
+
+    /// <summary>True while the animation is running.</summary>
+    bool busy = false;
+
+    /// <summary>True once the reveal starts, so ranks don't give the order away early.</summary>
+    bool showRanks = false;
+
+    string status = "";
+    OwnedGame? topPick;
+    CancellationTokenSource? cts;
+
+    #endregion
+
+    #region Filtering
+
+    /// <summary>Every tag in the library, for the tag suggestions.</summary>
+    IEnumerable<string> AllTags =>
+        Games.SelectMany(g => g.Tags).Distinct().OrderBy(t => t);
+
+    /// <summary>True if the game passes the picker's filters.</summary>
+    bool PassesFilters(OwnedGame g)
+    {
+        if (statusFilter != "all" && g.Status != statusFilter) return false;
+        if (playFilter == "played" && g.PlaytimeMinutes == 0) return false;
+        if (playFilter == "unplayed" && g.PlaytimeMinutes > 0) return false;
+
+        if (tagFilter.Count > 0)
+        {
+            return matchAll
+                ? tagFilter.All(t => g.Tags.Contains(t))
+                : tagFilter.Any(t => g.Tags.Contains(t));
+        }
+        return true;
+    }
+
+    /// <summary>How many games match the filters.</summary>
+    int PoolCount => Games.Count(PassesFilters);
+
+    /// <summary>Adds the typed tag, if it is a real tag in this library.</summary>
+    void AddTag()
+    {
+        var typed = tagInput.Trim();
+        var match = AllTags.FirstOrDefault(t => t.Equals(typed, StringComparison.OrdinalIgnoreCase));
+        if (match is not null) tagFilter.Add(match);
+        tagInput = "";
+    }
+
+    /// <summary>Adds the tag when Enter is pressed.</summary>
+    void TagKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") AddTag();
+    }
+
+    /// <summary>Removes a tag from the filter.</summary>
+    void RemoveTag(string tag) => tagFilter.Remove(tag);
+
+    #endregion
+
+    #region Picking
+
+    /// <summary>
+    /// Puts every game in a random order. In weighted mode, games with a higher weight tend to
+    /// land nearer the front. In unweighted mode every game has the same chance.
+    /// </summary>
+    List<OwnedGame> Rank(List<OwnedGame> pool)
+    {
+        var rng = Random.Shared;
+        bool weighted = mode == "weighted";
+
+        return pool
+            .Select(g => (Game: g, Key: weighted
+                ? Math.Pow(1 - rng.NextDouble(), 1.0 / Weights.GetValueOrDefault(g.Status, 1.0))
+                : rng.NextDouble()))
+            .OrderByDescending(x => x.Key)
+            .Select(x => x.Game)
+            .ToList();
+    }
+
+    #endregion
+
+    #region Layout helpers
+
+    int Cols => Math.Max(1, Math.Min(cards.Count, MaxCols));
+    int Rows => (int)Math.Ceiling(cards.Count / (double)Cols);
+    int StageHeight => Rows * (CardH + RowGap);
+
+    /// <summary>Where a grid slot sits on the stage, as 0 to 1 across and down.</summary>
+    (double X, double Y) GridPos(int index)
+    {
+        int col = index % Cols;
+        int row = index / Cols;
+        double x = Cols == 1 ? 0.5 : col / (double)(Cols - 1);
+        double y = Rows == 1 ? 0 : row / (double)(Rows - 1);
+        return (x, y);
+    }
+
+    /// <summary>Formats a number for CSS, always with a dot as the decimal point.</summary>
+    static string F(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
+
+    #endregion
+
+    #region Animation
+
+    /// <summary>Redraws the page, then waits.</summary>
+    async Task Pause(int ms, CancellationToken ct)
+    {
+        StateHasChanged();
+        await Task.Delay(ms, ct);
+    }
+
+    /// <summary>Runs the whole sequence: show, flip, shuffle, settle, reveal in order.</summary>
+    async Task Start()
+    {
+        if (busy) return;
+        var pool = Games.Where(PassesFilters).ToList();
+        if (pool.Count == 0) return;
+
+        busy = true;
+        showRanks = false;
+        topPick = null;
+        cts?.Cancel();
+        cts = new CancellationTokenSource();
+        var ct = cts.Token;
+
+        try
+        {
+            // Clear the old cards so they don't slide from the last run
+            cards = new();
+            await Pause(50, ct);
+
+            // 1. Decide the final order up front
+            var ranked = Rank(pool).Take(count).ToList();
+            var rankOf = ranked.Select((g, i) => (g, i)).ToDictionary(x => x.g.AppId, x => x.i + 1);
+
+            // 2. Lay the candidates out face up, alphabetically
+            cards = ranked.OrderBy(g => g.Name)
+                .Select(g => new PickCard { Game = g, Rank = rankOf[g.AppId], FaceUp = true })
+                .ToList();
+            for (int i = 0; i < cards.Count; i++)
+                (cards[i].X, cards[i].Y) = GridPos(i);
+
+            status = $"Picking {cards.Count} from {pool.Count} games...";
+            await Pause(1000, ct);
+
+            // 3. Flip everything face down to show the Steam logo
+            foreach (var c in cards) c.FaceUp = false;
+            await Pause(800, ct);
+
+            // 4. Shuffle around the stage
+            var rng = Random.Shared;
+            for (int round = 0; round < 7; round++)
+            {
+                foreach (var c in cards)
+                {
+                    c.X = rng.NextDouble();
+                    c.Y = rng.NextDouble();
+                    c.Rot = rng.Next(-18, 19);
+                }
+                await Pause(480, ct);
+            }
+
+            // 5. Settle into the grid, in the order that was picked
+            foreach (var c in cards)
+            {
+                (c.X, c.Y) = GridPos(c.Rank - 1);
+                c.Rot = 0;
+            }
+            status = "Dealing out the order...";
+            await Pause(900, ct);
+
+            // 6. Reveal one at a time, #1 first
+            showRanks = true;
+            foreach (var c in cards.OrderBy(c => c.Rank))
+            {
+                c.FaceUp = true;
+                await Pause(400, ct);
+            }
+
+            topPick = ranked[0];
+            status = $"Top pick: {topPick.Name}";
+        }
+        catch (OperationCanceledException) { /* the picker was closed mid-animation */ }
+        finally
+        {
+            busy = false;
+            if (!ct.IsCancellationRequested) StateHasChanged();
+        }
+    }
+
+    #endregion
+
+    #region Events
+
+    /// <summary>Opens a revealed card's game in the details panel.</summary>
+    Task Open(PickCard c) =>
+        c.FaceUp && !busy ? OnOpen.InvokeAsync(c.Game) : Task.CompletedTask;
+
+    /// <summary>Closes the picker.</summary>
+    Task Close() => OnClose.InvokeAsync();
+
+    /// <summary>Stops the animation if the page goes away.</summary>
+    public void Dispose() => cts?.Cancel();
+
+    #endregion
+
+}

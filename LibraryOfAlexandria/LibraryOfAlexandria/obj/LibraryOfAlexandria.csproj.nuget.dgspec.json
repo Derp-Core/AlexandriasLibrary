@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {}
+    "C:\\Users\\tdunaway\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {}
   },
   "projects": {
-    "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {
+    "C:\\Users\\tdunaway\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
+        "projectUniqueName": "C:\\Users\\tdunaway\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
         "projectName": "LibraryOfAlexandria",
-        "projectPath": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
+        "projectPath": "C:\\Users\\tdunaway\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\LibraryOfAlexandria.csproj",
         "packagesPath": "C:\\Users\\tdunaway\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\tdunaway\\OneDrive - Neumont University\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\obj\\",
+        "outputPath": "C:\\Users\\tdunaway\\Desktop\\Github repositories\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
