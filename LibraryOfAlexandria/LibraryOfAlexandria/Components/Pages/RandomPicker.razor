@@ -1,0 +1,217 @@
+﻿@using LibraryOfAlexandria.Models
+
+<section class="picker">
+
+    @* ===== Header ===== *@
+    <div class="picker-head">
+        <h3>Random game picker</h3>
+        <button class="picker-x" @onclick="Close" disabled="@Busy">✕</button>
+    </div>
+
+    @* ===== Filters ===== *@
+    <div class="picker-filters">
+        <label>
+            Status
+            <select @bind="statusFilter" disabled="@Busy">
+                <option value="all">Any status</option>
+                @foreach (var s in CompletionStatuses.All)
+                {
+                    <option value="@s">@s</option>
+                }
+            </select>
+        </label>
+        <label>
+            Playtime
+            <select @bind="playFilter" disabled="@Busy">
+                <option value="all">Played and unplayed</option>
+                <option value="played">Played only</option>
+                <option value="unplayed">Unplayed only</option>
+            </select>
+        </label>
+        <label>
+            Mode
+            <select @bind="mode" disabled="@Busy">
+                <option value="weighted">Weighted</option>
+                <option value="unweighted">Unweighted</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="picker-tags">
+        <input list="picker-tag-list" placeholder="Add a tag filter (for example Co-op)"
+               @bind="tagInput" @bind:event="oninput" @onkeydown="TagKey" disabled="@Busy" />
+        <button class="picker-btn" @onclick="AddTag" disabled="@Busy">Add tag</button>
+        <label class="picker-check">
+            <input type="checkbox" @bind="matchAll" disabled="@Busy" /> Match all tags
+        </label>
+        <datalist id="picker-tag-list">
+            @foreach (var t in AllTags)
+            {
+                <option value="@t"></option>
+            }
+        </datalist>
+    </div>
+
+    @if (tagFilter.Count > 0)
+    {
+        <div class="picker-chips">
+            @foreach (var t in tagFilter.ToList())
+            {
+                <button class="picker-chip" @onclick="() => RemoveTag(t)" disabled="@Busy">@t ✕</button>
+            }
+        </div>
+    }
+
+    <p class="picker-hint">
+        @if (mode == "weighted")
+        {
+            <span>Weighted: Not started and Playing are more likely to rank high. Completed and 100% are less likely.</span>
+        }
+        else
+        {
+            <span>Unweighted: every matching game has the same chance.</span>
+        }
+        @if (StillLoading)
+        {
+            <span> Tags and achievements are still loading, so some statuses and tag filters may be incomplete.</span>
+        }
+    </p>
+
+    @* ===== Go button ===== *@
+    <div class="picker-go-row">
+        <button class="picker-go" @onclick="Start" disabled="@(Busy || PoolCount == 0)">
+            @(Busy ? "Shuffling..." : "Shuffle my library")
+        </button>
+        <span class="picker-hint">@PoolCount games match</span>
+    </div>
+</section>
+
+@code {
+    #region Parameters
+
+    /// <summary>The user's whole library. The picker applies its own filters to it.</summary>
+    [Parameter] public List<OwnedGame> Games { get; set; } = new();
+
+    /// <summary>True while tags or achievements are still loading in the background.</summary>
+    [Parameter] public bool StillLoading { get; set; }
+
+    /// <summary>True while the library page is running the shuffle animation.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Raised with every matching game, already in the randomly picked order.</summary>
+    [Parameter] public EventCallback<List<OwnedGame>> OnShuffle { get; set; }
+
+    /// <summary>Raised when the user closes the picker.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    #endregion
+
+    #region Settings
+
+    /// <summary>
+    /// How likely each status is to rank high in weighted mode.
+    /// Higher means more likely. Anything not listed counts as 1.
+    /// </summary>
+    static readonly Dictionary<string, double> Weights = new()
+    {
+        [CompletionStatuses.NotStarted] = 3.0,
+        [CompletionStatuses.Playing] = 3.0,
+        [CompletionStatuses.NotCurrentlyPlaying] = 1.0,
+        [CompletionStatuses.Dropped] = 1.0,
+        [CompletionStatuses.OnHold] = 1.0,
+        [CompletionStatuses.Completed] = 0.3,
+        [CompletionStatuses.Hundred] = 0.3
+    };
+
+    #endregion
+
+    #region Fields
+
+    string statusFilter = "all";
+    string playFilter = "all";
+    string mode = "weighted";
+    string tagInput = "";
+    bool matchAll = true;
+    readonly HashSet<string> tagFilter = new();
+
+    #endregion
+
+    #region Filtering
+
+    /// <summary>Every tag in the library, for the tag suggestions.</summary>
+    IEnumerable<string> AllTags =>
+        Games.SelectMany(g => g.AllTags).Distinct().OrderBy(t => t);
+
+    /// <summary>True if the game passes the picker's filters.</summary>
+    bool PassesFilters(OwnedGame g)
+    {
+        if (statusFilter != "all" && g.Status != statusFilter) return false;
+        if (playFilter == "played" && g.PlaytimeMinutes == 0) return false;
+        if (playFilter == "unplayed" && g.PlaytimeMinutes > 0) return false;
+
+        if (tagFilter.Count > 0)
+        {
+            return matchAll
+                ? tagFilter.All(t => g.AllTags.Contains(t))
+                : tagFilter.Any(t => g.AllTags.Contains(t));
+        }
+        return true;
+    }
+
+    /// <summary>How many games match the filters.</summary>
+    int PoolCount => Games.Count(PassesFilters);
+
+    /// <summary>Adds the typed tag, if it is a real tag in this library.</summary>
+    void AddTag()
+    {
+        var typed = tagInput.Trim();
+        var match = AllTags.FirstOrDefault(t => t.Equals(typed, StringComparison.OrdinalIgnoreCase));
+        if (match is not null) tagFilter.Add(match);
+        tagInput = "";
+    }
+
+    /// <summary>Adds the tag when Enter is pressed.</summary>
+    void TagKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") AddTag();
+    }
+
+    /// <summary>Removes a tag from the filter.</summary>
+    void RemoveTag(string tag) => tagFilter.Remove(tag);
+
+    #endregion
+
+    #region Picking
+
+    /// <summary>
+    /// Puts every game in a random order. In weighted mode, games with a higher weight tend to
+    /// land nearer the front. In unweighted mode every game has the same chance.
+    /// </summary>
+    List<OwnedGame> Rank(List<OwnedGame> pool)
+    {
+        var rng = Random.Shared;
+        bool weighted = mode == "weighted";
+
+        return pool
+            .Select(g => (Game: g, Key: weighted
+                ? Math.Pow(1 - rng.NextDouble(), 1.0 / Weights.GetValueOrDefault(g.Status, 1.0))
+                : rng.NextDouble()))
+            .OrderByDescending(x => x.Key)
+            .Select(x => x.Game)
+            .ToList();
+    }
+
+    /// <summary>Ranks the matching games and hands them to the library page to animate.</summary>
+    async Task Start()
+    {
+        var pool = Games.Where(PassesFilters).ToList();
+        if (pool.Count == 0 || Busy) return;
+        await OnShuffle.InvokeAsync(Rank(pool));
+    }
+
+    /// <summary>Closes the picker.</summary>
+    Task Close() => OnClose.InvokeAsync();
+
+    #endregion
+
+}

@@ -1,23 +1,33 @@
+using System.Security.Claims;
+using System.Text.Json;
 using LibraryOfAlexandria.Components;
 using LibraryOfAlexandria.Services;
-using MongoDB.Driver;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using MongoDB.Driver;
 
 var builder = WebApplication.CreateBuilder(args);
 
-#region Steam and Mongo Services
-builder.Services.AddHttpClient<SteamStoreService>();
+#region Steam services
 builder.Services.AddHttpClient<SteamService>();
 builder.Services.AddHttpClient<SteamSpyService>();
-builder.Services.AddSingleton<IMongoClient>(_ =>
-    new MongoClient(builder.Configuration["MongoDB:ConnectionString"]));
+builder.Services.AddHttpClient<SteamStoreService>();
+builder.Services.AddSingleton<CompletionService>();
+builder.Services.AddSingleton<ArchipelagoService>();
+builder.Services.AddSingleton<CustomTagService>();
 #endregion
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+#region Mongo and users (teammate's setup)
+// Configuration keys are not case sensitive, so "MongoDb" and "MongoDB" are the same setting.
+var mongoConnectionString = builder.Configuration["MongoDb:ConnectionString"];
+builder.Services.AddSingleton<IMongoClient>(new MongoClient(mongoConnectionString));
+
+builder.Services.AddScoped<UserService>();
+#endregion
 
 #region Authentication
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -29,8 +39,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 #endregion
-
-builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 
@@ -52,7 +60,7 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-#region Login endpoints
+#region Steam login endpoints
 
 // Sends the user to Steam's login page
 app.MapGet("/steam/login", (HttpContext ctx) =>
@@ -72,7 +80,7 @@ app.MapGet("/steam/login", (HttpContext ctx) =>
 });
 
 // Steam sends the user back here; we ask Steam to confirm the login is real
-app.MapGet("/steam/callback", async (HttpContext ctx, IHttpClientFactory factory) =>
+app.MapGet("/steam/callback", async (HttpContext ctx, IHttpClientFactory factory, IConfiguration config) =>
 {
     var form = ctx.Request.Query
         .Where(q => q.Key.StartsWith("openid."))
@@ -88,8 +96,26 @@ app.MapGet("/steam/callback", async (HttpContext ctx, IHttpClientFactory factory
     // claimed_id looks like https://steamcommunity.com/openid/id/76561198...
     var steamId = ctx.Request.Query["openid.claimed_id"].ToString().Split('/').Last();
 
+    // Look up the Steam display name for the page header. If it fails, the ID is shown instead.
+    var name = steamId;
+    try
+    {
+        var key = config["Steam:ApiKey"];
+        var json = await http.GetStringAsync(
+            $"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key={key}&steamids={steamId}");
+        var players = JsonDocument.Parse(json).RootElement
+            .GetProperty("response").GetProperty("players");
+        if (players.GetArrayLength() > 0)
+            name = players[0].GetProperty("personaname").GetString() ?? steamId;
+    }
+    catch { /* keep the ID as the name */ }
+
     var identity = new ClaimsIdentity(
-        new[] { new Claim(ClaimTypes.NameIdentifier, steamId) },
+        new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, steamId),
+            new Claim(ClaimTypes.Name, name)
+        },
         CookieAuthenticationDefaults.AuthenticationScheme);
     await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
         new ClaimsPrincipal(identity));

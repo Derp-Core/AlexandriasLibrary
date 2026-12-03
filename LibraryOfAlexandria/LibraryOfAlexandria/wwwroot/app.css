@@ -397,3 +397,596 @@ h1:focus {
     }
 }
 /* #endregion */
+
+/* #region Archipelago */
+.ap-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: #7a4fd6;
+    color: #fff;
+}
+/* #endregion */
+/* #region Custom tags */
+.tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.tag-col {
+    flex: 1 1 140px;
+    min-width: 0;
+}
+
+.tag-box {
+    flex: 1 1 170px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #c9a227;
+    border-radius: 10px;
+    background: rgba(201, 162, 39, 0.12);
+}
+
+.tag.custom {
+    background: #c9a227;
+    color: #1b1b1b;
+    border-color: #c9a227;
+}
+
+    .tag.custom.on {
+        outline: 2px solid #fff;
+    }
+
+.tag-x {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 0 0 6px;
+    font-size: 0.75rem;
+}
+
+.tag-add {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+    .tag-add input {
+        flex: 1;
+        min-width: 0;
+        padding: 4px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border, #ddd);
+    }
+
+.chip.custom {
+    border-color: #c9a227;
+    background: rgba(201, 162, 39, 0.18);
+}
+
+    .chip.custom.on {
+        background: #c9a227;
+        color: #1b1b1b;
+    }
+/* #endregion */
+
+/* #region Flip cards and shuffle */
+.library-page .game-grid {
+    position: relative;
+}
+
+/* The card becomes a see-through holder; the two faces carry the border and background */
+.library-page .game-card {
+    position: relative;
+    overflow: visible;
+    background: none;
+    border: none;
+    perspective: 800px;
+}
+
+.flip-inner {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease-in-out; /* even easing, so halfway is at 0.3s */
+}
+
+    .flip-inner.flipped {
+        transform: rotateY(180deg);
+    }
+
+.flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Each face is hidden outright halfway through the turn, so the game can't show through
+   once the card is turned. This works even if the browser ignores backface-visibility. */
+.flip-front {
+    position: relative;
+    visibility: visible;
+    transition: visibility 0s linear calc(var(--flip-delay, 0ms) + var(--flip-half, 300ms));
+}
+
+.flip-inner.flipped .flip-front {
+    visibility: hidden;
+}
+
+.flip-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #1b2838, #2a475e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+    transition: visibility 0s linear calc(var(--flip-delay, 0ms) + var(--flip-half, 300ms));
+}
+
+.flip-inner.flipped .flip-back {
+    visibility: visible;
+}
+
+.library-page .flip-back img {
+    width: 70%;
+    height: auto;
+}
+
+/* Reserve the image's space so cards don't change size while images load */
+.library-page .flip-front img {
+    aspect-ratio: 460 / 215;
+    object-fit: cover;
+}
+
+/* List view keeps working with the new card structure */
+.library-page .game-list .flip-inner {
+    flex: 1;
+}
+
+.library-page .game-list .flip-front {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Rank numbers and the top pick */
+.rank-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.game-card.winner .flip-front {
+    box-shadow: 0 0 0 3px #d4a017, 0 0 18px rgba(212, 160, 23, 0.7);
+}
+/* #endregion */
+
+/* #region Custom tags: colors */
+/* Steam tags are blue, your own tags and auto tags are orange */
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+    .tag-list .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        border: 1px solid transparent;
+    }
+
+.tag.steam {
+    background: #2f6fd6;
+    color: #fff;
+}
+
+.tag.custom {
+    background: #ea7a12;
+    color: #fff;
+}
+
+    .tag.custom.auto {
+        border: 1px dashed rgba(255, 255, 255, 0.85);
+    }
+
+.tag-list .tag.on {
+    outline: 2px solid #fff;
+}
+
+.tag-x {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 0 0 6px;
+    font-size: 0.75rem;
+}
+
+.chip.custom {
+    border-color: #ea7a12;
+    background: rgba(234, 122, 18, 0.18);
+}
+
+    .chip.custom.on {
+        background: #ea7a12;
+        color: #fff;
+    }
+/* #endregion */
+
+/* #region Auto tags box */
+.auto-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid #ea7a12;
+    border-radius: 10px;
+    background: rgba(234, 122, 18, 0.08);
+}
+
+.auto-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.auto-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+/* #endregion */
+
+/* #region Popups */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal-card {
+    background: var(--surface, #fff);
+    color: var(--text, #222);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 14px;
+    padding: 18px 20px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+    .modal-card.wide {
+        max-width: 560px;
+    }
+
+    .modal-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+    }
+
+    .modal-card h5 {
+        margin: 14px 0 6px;
+    }
+
+    .modal-card input:not([type="checkbox"]), .modal-card select {
+        background: var(--surface, #fff);
+        color: var(--text, #222);
+        border: 1px solid var(--border, #ddd);
+        border-radius: 8px;
+        padding: 6px 10px;
+    }
+
+    .modal-card > input {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 6px;
+    }
+
+.modal-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.modal-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    margin-top: 8px;
+}
+
+    .modal-label.inline {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+    }
+
+.modal-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.modal-range {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+    .modal-range input {
+        width: 90px;
+    }
+
+.modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+    .modal-actions small {
+        margin-right: auto;
+    }
+
+.modal-error {
+    color: #e5484d;
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+}
+/* #endregion */
+/* #region Archipelago logo */
+/* Fully colored = supported, with a ? = maybe, grey = not supported */
+.ap-mark {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(20, 20, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+    .ap-mark img {
+        position: absolute;
+        inset: 3px;
+        width: calc(100% - 6px);
+        height: calc(100% - 6px);
+        object-fit: contain;
+    }
+    /* Shown only until the logo image loads, or if it is missing */
+    .ap-mark .ap-fallback {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #7a4fd6;
+        color: #fff;
+        font-size: 0.62rem;
+        font-weight: 800;
+    }
+
+    .ap-mark.ap-none img {
+        filter: grayscale(1);
+        opacity: 0.85;
+    }
+
+    .ap-mark.ap-none .ap-fallback {
+        background: #6b6b6b;
+    }
+
+    .ap-mark.ap-maybe .ap-fallback {
+        background: #9a86c9;
+    }
+
+.ap-q {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #f5c518;
+    color: #111;
+    border: 1px solid #111;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Bigger and in the flow of the text, for the details panel */
+.ap-mark.inline {
+    position: relative;
+    top: auto;
+    right: auto;
+    display: inline-block;
+    vertical-align: middle;
+    width: 34px;
+    height: 34px;
+    margin-right: 8px;
+}
+/* #endregion */
+
+/* #region Equal-size cards */
+/* Every row is as tall as the tallest card, and names never grow a card past two lines */
+.library-page .game-grid {
+    grid-auto-rows: 1fr;
+}
+
+    .library-page .game-grid .game-card {
+        display: flex;
+    }
+
+    .library-page .game-grid .flip-inner {
+        flex: 1;
+        min-width: 0;
+    }
+
+.library-page .flip-front {
+    display: flex;
+    flex-direction: column;
+}
+
+.library-page .game-list .flip-front {
+    flex-direction: row;
+}
+
+.library-page .card-info {
+    flex: 1;
+    min-height: 5.4rem;
+}
+
+    .library-page .card-info h4 {
+        line-height: 1.3;
+        min-height: 2.6em;
+        max-height: 2.6em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+.library-page .game-list .card-info {
+    min-height: 0;
+}
+
+    .library-page .game-list .card-info h4 {
+        min-height: 0;
+        max-height: none;
+        -webkit-line-clamp: 1;
+    }
+/* #endregion */
+
+/* #region Tags and chips: colors */
+/* Steam tags are blue, your own tags and auto tags are orange. Selected ones fill in solid and get a
+   check mark, so they are obvious in light and dark mode. !important keeps the older dark-mode
+   chip rules from overriding these. */
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+    .tag-list .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        border: 1px solid transparent;
+        color: #fff !important;
+    }
+
+.tag.steam {
+    background: #2f6fd6 !important;
+}
+
+.tag.custom {
+    background: #b8530a !important;
+}
+
+    .tag.custom.auto {
+        border: 1px dashed rgba(255, 255, 255, 0.85);
+    }
+
+.tag-list .tag.on {
+    font-weight: 700;
+}
+
+    .tag-list .tag.on::before {
+        content: "\2713\00a0";
+    }
+
+.tag-list .tag.steam.on {
+    box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px #2f6fd6;
+}
+
+.tag-list .tag.custom.on {
+    box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px #b8530a;
+}
+
+.tag-x {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 0 0 6px;
+    font-size: 0.75rem;
+}
+
+.library-page .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: inherit !important;
+    background: rgba(47, 111, 214, 0.16) !important;
+    border: 1px solid #2f6fd6 !important;
+}
+
+    .library-page .chip .count {
+        opacity: 0.75;
+    }
+
+    .library-page .chip.custom {
+        background: rgba(234, 122, 18, 0.18) !important;
+        border-color: #ea7a12 !important;
+    }
+
+    .library-page .chip.on {
+        background: #2f6fd6 !important;
+        color: #fff !important;
+        font-weight: 700;
+    }
+
+    .library-page .chip.custom.on {
+        background: #b8530a !important;
+        border-color: #ea7a12 !important;
+        color: #fff !important;
+    }
+
+    .library-page .chip.on::before {
+        content: "\2713";
+        margin-right: 2px;
+    }
+/* #endregion */
