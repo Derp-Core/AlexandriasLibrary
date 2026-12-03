@@ -1,9 +1,9 @@
-﻿@using LibraryOfAlexandria.Services;
-@using System.Security.Claims;
-@using Microsoft.AspNetCore.Authentication;
-@using Microsoft.AspNetCore.Authentication.Cookies;
-@inject NavigationManager NavManager;
-@inject UserService UserService;
+﻿@using LibraryOfAlexandria.Services
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject NavigationManager NavManager
+@inject UserService UserService
 
 @page "/login"
 @using LibraryOfAlexandria.Models
@@ -19,8 +19,12 @@
     <InputText id="password" @bind-Value="user.PasswordHash" type="password" />
     <input type="submit" value="Login" />
 </EditForm>
+<a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
+@* Made a method that gets the personaname, now find out how to call that method when the Log in with Steam link is clicked (likely done in Program.cs) *@
 
 @code {
+    string steamInput = "";
+
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
     [SupplyParameterFromForm]
@@ -47,4 +51,4 @@
             NavManager.NavigateTo("/library");
         }
     }
-} @* Add a way to save the steam id and test *@
+}

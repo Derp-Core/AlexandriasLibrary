@@ -80,5 +80,23 @@
                 PlaytimeMinutes = g.GetProperty("playtime_forever").GetInt32()
             }).ToList();
         }
+
+        public async Task<string?> GetPlayerNameAsync(string steamId)
+        {
+            var resolvedId = await ResolveSteamIdAsync(steamId);
+            if (string.IsNullOrEmpty(resolvedId)) return null;
+
+            var r = await _http.GetAsync($"https://api.steampowered.com{_key}&seamId={resolvedId}");
+            if (!r.IsSuccessStatusCode) return null;
+
+            var json = await r.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+
+            if (!doc.RootElement.TryGetProperty("response", out var response) ||
+                !response.TryGetProperty("players", out var players) ||
+                players.GetArrayLength() == 0) return null;
+
+            return players[0].GetProperty("personaname").GetString();
+        }
     }
 }
