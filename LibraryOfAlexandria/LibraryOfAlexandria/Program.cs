@@ -72,7 +72,7 @@ app.MapGet("/steam/login", (HttpContext ctx) =>
 });
 
 // Steam sends the user back here; we ask Steam to confirm the login is real
-app.MapGet("/steam/callback", async (HttpContext ctx, IHttpClientFactory factory) =>
+app.MapGet("/steam/callback", async (HttpContext ctx, IHttpClientFactory factory, SteamService steamService) =>
 {
     var form = ctx.Request.Query
         .Where(q => q.Key.StartsWith("openid."))
@@ -87,9 +87,13 @@ app.MapGet("/steam/callback", async (HttpContext ctx, IHttpClientFactory factory
 
     // claimed_id looks like https://steamcommunity.com/openid/id/76561198...
     var steamId = ctx.Request.Query["openid.claimed_id"].ToString().Split('/').Last();
+    var steamUser = await steamService.GetPlayerNameAsync(steamId);
 
     var identity = new ClaimsIdentity(
-        new[] { new Claim(ClaimTypes.NameIdentifier, steamId) },
+        new[] {
+            new Claim(ClaimTypes.NameIdentifier, steamId),
+            new Claim(ClaimTypes.Name, steamUser ?? $"SteamUser_{steamId}")
+        },
         CookieAuthenticationDefaults.AuthenticationScheme);
     await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
         new ClaimsPrincipal(identity));

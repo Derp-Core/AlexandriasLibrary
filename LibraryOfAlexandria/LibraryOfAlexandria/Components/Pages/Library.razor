@@ -32,8 +32,9 @@
 
     @* ===== Toolbar: lookup, search, sort, view ===== *@
     <div class="toolbar">
-        <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
-        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button>
+        @* !!!!Commented out because this is taken care of in login page!!!! *@
+        @* <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
+        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button> *@
         <input class="grow" @bind="search" @bind:event="oninput" placeholder="Search your games..." />
         <select @bind="sortBy">
             <option value="name">Name (A-Z)</option>

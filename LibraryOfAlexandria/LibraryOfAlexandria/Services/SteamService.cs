@@ -83,10 +83,7 @@
 
         public async Task<string?> GetPlayerNameAsync(string steamId)
         {
-            var resolvedId = await ResolveSteamIdAsync(steamId);
-            if (string.IsNullOrEmpty(resolvedId)) return null;
-
-            var r = await _http.GetAsync($"https://api.steampowered.com{_key}&seamId={resolvedId}");
+            var r = await _http.GetAsync($"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={_key}&steamids={steamId}");
             if (!r.IsSuccessStatusCode) return null;
 
             var json = await r.Content.ReadAsStringAsync();
