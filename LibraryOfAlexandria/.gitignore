@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Alexandria's Library: saved tag files (per-machine data, not source code)
+App_Data/

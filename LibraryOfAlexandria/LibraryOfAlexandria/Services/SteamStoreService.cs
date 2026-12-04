@@ -74,7 +74,7 @@ public class SteamStoreService
         var withBreaks = Regex.Replace(html, @"<\s*(br\s*/?|/li|/p|/ul|/div)\s*>", "\n",
             RegexOptions.IgnoreCase);
         var text = WebUtility.HtmlDecode(Regex.Replace(withBreaks, "<.*?>", ""))
-            .Replace('\u00A0', ' ');
+            .Replace(' ', ' ');
 
         var fields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var line in text.Split('\n'))
