@@ -39,12 +39,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMaWJyYXJ5LnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
+<<<<<<< Updated upstream
+=======
+[C:/Users/tdunaway/Desktop/Github repositories/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/Login.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+>>>>>>> Stashed changes
 [C:/Users/tdunaway/Desktop/Github repositories/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/NotFound.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOb3RGb3VuZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+<<<<<<< Updated upstream
 [C:/Users/tdunaway/Desktop/Github repositories/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/RandomPicker.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSYW5kb21QaWNrZXIucmF6b3I=
+=======
+[C:/Users/tdunaway/Desktop/Github repositories/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/Register.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZWdpc3Rlci5yYXpvcg==
+>>>>>>> Stashed changes
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/tdunaway/Desktop/Github repositories/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Routes.razor]
@@ -66,3 +78,10 @@ build_metadata.AdditionalFiles.CssScope = b-qphokdz5bf
 [C:/Users/tdunaway/Desktop/Github repositories/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Layout/ReconnectModal.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcUmVjb25uZWN0TW9kYWwucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = b-a4rp8n7jrt
+<<<<<<< Updated upstream
+=======
+
+[C:/Users/tdunaway/Desktop/Github repositories/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/RandomPicker.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSYW5kb21QaWNrZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-qxosgfym3d
+>>>>>>> Stashed changes
