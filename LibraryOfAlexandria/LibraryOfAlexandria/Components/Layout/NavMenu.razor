@@ -1,34 +1,69 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">LibraryOfAlexandria</a>
+﻿@rendermode InteractiveServer
+
+
+<div class="nav-container">
+
+    
+
+    <div class="top-row ">
+
+        <button class="navbar-toggler"  @onclick="ToggleMenu"> </button>
+
+        <a class="navbar-brand" href="">
+            LibraryOfAlexandria
+        </a>
+
+        @* <p style="color:red">
+            Menu Open: @menuOpen
+        </p> *@
+
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="library">
-                <span class="bi bi-collection-nav-menu" aria-hidden="true"></span> Library
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="register">
-                <span class="bi bi-collection-nav-menu" aria-hidden="true"></span> Sign Up
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="login">
-                <span class="bi bi-collection-nav-menu" aria-hidden="true"></span> Login
-            </NavLink>
-        </div>
-        
-    </nav>
-</div>
+
+@if (menuOpen)
+{
+
+    <div class="menu-backdrop" @onclick="CloseMenu"></div>
+    <div class="nav-scrollable">
+        <nav class="nav flex-column">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseMenu">
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="library" @onclick="CloseMenu">
+                    <span class="bi bi-collection-nav-menu" aria-hidden="true"></span> Library
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="register" @onclick="CloseMenu">
+                    <span class="bi bi-collection-nav-menu" aria-hidden="true"></span> Sign Up
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="login" @onclick="CloseMenu">
+                    <span class="bi bi-collection-nav-menu" aria-hidden="true"></span> Login
+                </NavLink>
+            </div>
+
+        </nav>
+    </div>
+}
+
+@code{
+    private bool menuOpen = false;
+
+    private void ToggleMenu()
+    {
+        menuOpen = !menuOpen;
+    }
+
+    private void CloseMenu()
+    {
+        menuOpen = false;
+    }
+}
 
