@@ -1,5 +1,7 @@
-﻿using System.Text.Json;
-using LibraryOfAlexandria.Models;
+﻿using LibraryOfAlexandria.Models;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using System.Text.Json;
+using static System.Net.WebRequestMethods;
 
 namespace LibraryOfAlexandria.Services;
 
@@ -59,37 +61,20 @@ public class SteamService
 
         // Already a SteamID64
         if (input.Length == 17 && input.All(char.IsDigit)) return input;
+        // !!!! Merge Conflict !!!!
+            //return games.EnumerateArray().Select(g => new OwnedGame
+            //{
+            //    AppId = g.GetProperty("appid").GetInt32(),
+            //    Name = g.GetProperty("name").GetString() ?? "",
+            //    PlaytimeMinutes = g.GetProperty("playtime_forever").GetInt32()
+            //}).ToList();
+        //}
 
-<<<<<<< HEAD
-            return games.EnumerateArray().Select(g => new OwnedGame
-            {
-                AppId = g.GetProperty("appid").GetInt32(),
-                Name = g.GetProperty("name").GetString() ?? "",
-                PlaytimeMinutes = g.GetProperty("playtime_forever").GetInt32()
-            }).ToList();
-        }
-
-        public async Task<string?> GetPlayerNameAsync(string steamId)
-        {
-            var r = await _http.GetAsync($"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={_key}&steamids={steamId}");
-            if (!r.IsSuccessStatusCode) return null;
-
-            var json = await r.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
-
-            if (!doc.RootElement.TryGetProperty("response", out var response) ||
-                !response.TryGetProperty("players", out var players) ||
-                players.GetArrayLength() == 0) return null;
-
-            return players[0].GetProperty("personaname").GetString();
-        }
-=======
         // Otherwise treat it as a custom URL name
         var json = await _http.GetStringAsync(
             $"https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key={_key}&vanityurl={Uri.EscapeDataString(input)}");
         var r = JsonDocument.Parse(json).RootElement.GetProperty("response");
         return r.GetProperty("success").GetInt32() == 1 ? r.GetProperty("steamid").GetString() : null;
->>>>>>> 13e708b59bf014e2b517bcb9f952978d4981e576
     }
 
     #endregion
@@ -146,5 +131,20 @@ public class SteamService
         return total == 0 ? null : (earned, total);
     }
 
-    #endregion
+#endregion
+
+    public async Task<string?> GetPlayerNameAsync(string steamId)
+    {
+        var r = await _http.GetAsync($"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={_key}&steamids={steamId}");
+        if (!r.IsSuccessStatusCode) return null;
+
+        var json = await r.Content.ReadAsStringAsync();
+        using var doc = JsonDocument.Parse(json);
+
+        if (!doc.RootElement.TryGetProperty("response", out var response) ||
+            !response.TryGetProperty("players", out var players) ||
+            players.GetArrayLength() == 0) return null;
+
+        return players[0].GetProperty("personaname").GetString();
+    }
 }
