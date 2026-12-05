@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LibraryOfAlexandria")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+813260133d8d17f50f327c9efbb6d83e9e69803f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3d4fb82276af47e50a08a8b1d82587bfd1595334")]
 [assembly: System.Reflection.AssemblyProductAttribute("LibraryOfAlexandria")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LibraryOfAlexandria")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

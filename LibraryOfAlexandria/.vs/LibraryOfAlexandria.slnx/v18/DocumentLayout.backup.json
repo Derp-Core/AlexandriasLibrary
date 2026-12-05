@@ -3,8 +3,28 @@
   "WorkspaceRootPath": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\pages\\library.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\pages\\library.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\pages\\register.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\pages\\register.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\services\\steamservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\services\\steamservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -13,38 +33,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
       "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\wwwroot\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\pages\\library.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\pages\\library.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\models\\ownedgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\models\\ownedgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\services\\archipelagoservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\services\\archipelagoservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\services\\steamspyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\services\\steamspyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\services\\customtagservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\services\\customtagservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\models\\autotagrule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\models\\autotagrule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\wwwroot\\hwinfo.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\wwwroot\\hwinfo.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|c:\\neumont\\web-based software projects\\alexandriaslibrary\\alexandriaslibrary\\libraryofalexandria\\libraryofalexandria\\components\\pages\\randompicker.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{3C67713A-4442-067B-153C-87B3B768E2E8}|LibraryOfAlexandria\\LibraryOfAlexandria.csproj|solutionrelative:libraryofalexandria\\components\\pages\\randompicker.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -54,7 +42,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 11,
+          "SelectedChildIndex": 17,
           "Children": [
             {
               "$type": "Bookmark",
@@ -102,32 +90,72 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
+              "Title": "Register.razor",
+              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Register.razor",
+              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Components\\Pages\\Register.razor",
+              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Register.razor",
+              "RelativeToolTip": "LibraryOfAlexandria\\Components\\Pages\\Register.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-05T00:57:27.629Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Login.razor",
+              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Login.razor",
+              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Components\\Pages\\Login.razor",
+              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Login.razor",
+              "RelativeToolTip": "LibraryOfAlexandria\\Components\\Pages\\Login.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-05T00:57:17.659Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "_Imports.razor",
+              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\_Imports.razor",
+              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Components\\_Imports.razor",
+              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\_Imports.razor",
+              "RelativeToolTip": "LibraryOfAlexandria\\Components\\_Imports.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-05T00:49:17.039Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "NavMenu.razor",
+              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Layout\\NavMenu.razor",
+              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Components\\Layout\\NavMenu.razor",
+              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Layout\\NavMenu.razor",
+              "RelativeToolTip": "LibraryOfAlexandria\\Components\\Layout\\NavMenu.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAeAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-05T00:35:44.113Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
               "Title": "SteamService.cs",
               "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\SteamService.cs",
               "RelativeDocumentMoniker": "LibraryOfAlexandria\\Services\\SteamService.cs",
               "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\SteamService.cs",
               "RelativeToolTip": "LibraryOfAlexandria\\Services\\SteamService.cs",
-              "ViewState": "AgIAACkAAAAAAAAAAAAQwEIAAABBAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAD8AAAAjAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-05T00:16:02.192Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "ArchipelagoService.cs",
-              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\ArchipelagoService.cs",
-              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Services\\ArchipelagoService.cs",
-              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\ArchipelagoService.cs",
-              "RelativeToolTip": "LibraryOfAlexandria\\Services\\ArchipelagoService.cs",
-              "ViewState": "AgIAAKoAAAAAAAAAAADwv7sAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T20:59:45.541Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 7,
               "Title": "app.css",
               "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\wwwroot\\app.css",
               "RelativeDocumentMoniker": "LibraryOfAlexandria\\wwwroot\\app.css",
@@ -139,100 +167,28 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "CustomTagService.cs",
-              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\CustomTagService.cs",
-              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Services\\CustomTagService.cs",
-              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\CustomTagService.cs",
-              "RelativeToolTip": "LibraryOfAlexandria\\Services\\CustomTagService.cs",
-              "ViewState": "AgIAAJkAAAAAAAAAAAAgwLcAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T19:09:16.623Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "OwnedGame.cs",
-              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Models\\OwnedGame.cs",
-              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Models\\OwnedGame.cs",
-              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Models\\OwnedGame.cs",
-              "RelativeToolTip": "LibraryOfAlexandria\\Models\\OwnedGame.cs",
-              "ViewState": "AgIAADwAAAAAAAAAAAAswFsAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T19:10:07.542Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 0,
               "Title": "Library.razor",
               "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Library.razor",
               "RelativeDocumentMoniker": "LibraryOfAlexandria\\Components\\Pages\\Library.razor",
               "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\Library.razor",
               "RelativeToolTip": "LibraryOfAlexandria\\Components\\Pages\\Library.razor",
-              "ViewState": "AgIAAKoFAAAAAAAAAAAswMEFAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAoAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-03T19:10:21.72Z"
+              "WhenOpened": "2026-12-03T19:10:21.72Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 6,
-              "Title": "SteamSpyService.cs",
-              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\SteamSpyService.cs",
-              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Services\\SteamSpyService.cs",
-              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Services\\SteamSpyService.cs",
-              "RelativeToolTip": "LibraryOfAlexandria\\Services\\SteamSpyService.cs",
-              "ViewState": "AgIAAOwAAAAAAAAAAAAkwAsBAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T19:18:42.338Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "AutoTagRule.cs",
-              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Models\\AutoTagRule.cs",
-              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Models\\AutoTagRule.cs",
-              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Models\\AutoTagRule.cs",
-              "RelativeToolTip": "LibraryOfAlexandria\\Models\\AutoTagRule.cs",
-              "ViewState": "AgIAAFAAAAAAAAAAAAAkwG8AAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T19:40:27.421Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Program.cs",
               "RelativeDocumentMoniker": "LibraryOfAlexandria\\Program.cs",
               "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Program.cs",
               "RelativeToolTip": "LibraryOfAlexandria\\Program.cs",
-              "ViewState": "AgIAAFkAAAAAAAAAAAAnwIYAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T19:12:22.127Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "hwinfo.js",
-              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\wwwroot\\hwinfo.js",
-              "RelativeDocumentMoniker": "LibraryOfAlexandria\\wwwroot\\hwinfo.js",
-              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\wwwroot\\hwinfo.js",
-              "RelativeToolTip": "LibraryOfAlexandria\\wwwroot\\hwinfo.js",
-              "ViewState": "AgIAAJ4AAAAAAAAAAAAAwLsAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-12-03T19:19:10.193Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "RandomPicker.razor",
-              "DocumentMoniker": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\RandomPicker.razor",
-              "RelativeDocumentMoniker": "LibraryOfAlexandria\\Components\\Pages\\RandomPicker.razor",
-              "ToolTip": "C:\\Neumont\\Web-Based Software Projects\\AlexandriasLibrary\\AlexandriasLibrary\\LibraryOfAlexandria\\LibraryOfAlexandria\\Components\\Pages\\RandomPicker.razor",
-              "RelativeToolTip": "LibraryOfAlexandria\\Components\\Pages\\RandomPicker.razor",
-              "ViewState": "AgIAALgAAAAAAAAAAAAYwNgAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-03T19:10:42.459Z"
+              "WhenOpened": "2026-12-03T19:12:22.127Z"
             }
           ]
         }

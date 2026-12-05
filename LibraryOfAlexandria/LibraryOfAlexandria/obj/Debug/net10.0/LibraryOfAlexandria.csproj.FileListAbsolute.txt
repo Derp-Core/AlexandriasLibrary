@@ -210,3 +210,4 @@ C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\Lib
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\LibraryO.BB09E435.Up2Date
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\LibraryOfAlexandria.genruntimeconfig.cache
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\ref\LibraryOfAlexandria.dll
+C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\bin\Debug\net10.0\App_Data\steamspy-tags.json
