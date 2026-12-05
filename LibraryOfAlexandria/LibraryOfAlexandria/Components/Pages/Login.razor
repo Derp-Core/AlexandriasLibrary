@@ -10,19 +10,26 @@
 
 <PageTitle>Login</PageTitle>
 
-
-<EditForm Model="user" FormName="LoginForm" OnSubmit="LoginSubmit">
+<h2>Login</h2>
+<br />
+<p>Fill out the following fields</p>
+<EditForm Model="user" FormName="LoginForm" OnValidSubmit="LoginSubmit">
+    <DataAnnotationsValidator/>
     <label for="user-name">Username: </label>
     <InputText id="user-name" @bind-Value="user.UserName" />
     <br />
     <label for="password">Password: </label>
     <InputText id="password" @bind-Value="user.PasswordHash" type="password" />
+    <br/>
     <input type="submit" value="Login" />
+    <ValidationSummary/>
 </EditForm>
+<p>@message</p>
+<p>or</p>
 <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
-@* Made a method that gets the personaname, now find out how to call that method when the Log in with Steam link is clicked (likely done in Program.cs) *@
 
 @code {
+    string message = "";
     string steamInput = "";
 
     [CascadingParameter]
@@ -36,7 +43,7 @@
 
         if (userLogingIn == null)
         {
-            Console.WriteLine("User does not exist");
+            message = "Incorrect username or password";
             return;
         }
         else

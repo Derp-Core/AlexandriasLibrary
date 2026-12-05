@@ -21,11 +21,7 @@
     <header class="page-header">
         <h1>Alexandria's Library</h1>
         <div class="header-actions">
-            @if (loggedInId is null)
-            {
-                <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
-            }
-            else
+            @if (loggedInId != null)
             {
                 <span class="muted">Logged in as @(loggedInUser ?? loggedInId)</span>
                 <a class="btn-link-pill" href="/steam/logout" data-enhance-nav="false">Log out</a>

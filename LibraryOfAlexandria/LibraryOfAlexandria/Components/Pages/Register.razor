@@ -10,29 +10,40 @@
 
 <PageTitle>Sign Up</PageTitle>
 
-
-<EditForm Model="newUser" FormName="RegistrationForm" OnValidSubmit="RegisterSubmit">
+<h2>Sign Up</h2>
+<br/>
+<p>Fill out the following fields</p>
+<EditForm Model="registration" FormName="RegistrationForm" OnValidSubmit="RegisterSubmit">
     <DataAnnotationsValidator/>
     <label for="user-name">Username: </label>
-    <InputText id="user-name" @bind-Value="newUser.UserName" />
+    <InputText id="user-name" @bind-Value="registration.UserName" />
     <br />
     <label for="password">Password: </label>
-    <InputText id="password" @bind-Value="newUser.PasswordHash" type="password" />
+    <InputText id="password" @bind-Value="registration.PasswordHash" type="password" />
     <br />
     <label for="steam-id">Steam ID: </label>
-    <InputText id="steam-id" @bind-Value="newUser.SteamId" />
+    <InputText id="steam-id" @bind-Value="registration.SteamId" />
     <br />
     <input type="submit" value="Sign Up" />
+    <ValidationSummary/>
 </EditForm>
+<p>@message</p>
 
 @code {
+    string message = "";
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
     [SupplyParameterFromForm]
+    private RegistrationFormModel registration { get; set; } = new();
     private User newUser { get; set; } = new();
 
     private async Task RegisterSubmit()
     {
+        newUser.SteamId = registration.SteamId;
+        newUser.UserName = registration.UserName;
+        newUser.PasswordHash = registration.PasswordHash;
+        Console.WriteLine("Specified line reached");
+
         bool operationWorked = await UserService.RegistrationAsync(newUser);
 
         if(operationWorked)
@@ -48,7 +59,7 @@
         }
         else
         {
-            Console.WriteLine("User already exists");
+            message = "User already exists";
             return;
         }
     }
