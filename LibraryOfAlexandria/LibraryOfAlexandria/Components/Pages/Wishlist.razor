@@ -1,0 +1,202 @@
+﻿@page "/wishlist"
+@rendermode InteractiveServer
+@using LibraryOfAlexandria.Models
+@using LibraryOfAlexandria.Services
+@inject SteamService Steam
+@inject AuthenticationStateProvider Auth
+
+<PageTitle>Wishlist</PageTitle>
+
+<div class="library-page wishlist-page @(dark ? "dark" : "")">
+
+    @* ===== Header ===== *@
+    <header class="page-header">
+        <h1>Wishlist</h1>
+        <div class="header-actions">
+            <a class="btn-link-pill" href="/library" data-enhance-nav="false">Back to library</a>
+            <a class="btn-link-pill" href="/compare" data-enhance-nav="false">Compare libraries</a>
+            <button class="pill" @onclick="ToggleTheme">@(dark ? "Light mode" : "Dark mode")</button>
+        </div>
+    </header>
+
+    @* ===== Toolbar ===== *@
+    <div class="toolbar">
+        <input class="grow" @bind="input" @onkeydown="InputKey"
+               placeholder="SteamID, custom name, or profile link (empty = you)" />
+        <button class="pill primary" @onclick="() => Import(false)" disabled="@loading">Import wishlist</button>
+        <button class="pill" @onclick="() => Import(true)" disabled="@(loading || items.Count == 0)">Check prices again</button>
+        <select @bind="sortBy">
+            <option value="sale">Biggest discount first</option>
+            <option value="priority">Steam wishlist order</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="added">Recently added</option>
+        </select>
+        <label class="check"><input type="checkbox" @bind="saleOnly" /> On sale only</label>
+    </div>
+
+    @if (loading)
+    {
+        <div class="spinner"></div>
+    }
+    <p class="muted">@message</p>
+
+    @if (items.Count > 0)
+    {
+        <p>
+            <strong>@items.Count</strong> games on @(shownName ?? "the") wishlist,
+            <strong>@(items.Count(w => w.OnSale))</strong> on sale.
+        </p>
+    }
+
+    @* ===== Games: click one to open its Steam store page ===== *@
+    <div class="wish-grid">
+        @foreach (var w in Visible)
+        {
+            <a class="wish-card @(w.OnSale ? "on-sale" : "")" href="@w.StoreUrl" target="_blank" rel="noopener">
+                <img src="@w.HeaderUrl" alt="" loading="lazy" />
+                @if (w.OnSale)
+                {
+                    <span class="wish-discount corner">-@(w.DiscountPercent)%</span>
+                }
+                <div class="wish-info">
+                    <h4 title="@w.Name">@w.Name</h4>
+                    <div class="wish-price">
+                        @if (w.OnSale && w.OriginalPrice is not null)
+                        {
+                            <s class="muted">@w.OriginalPrice</s>
+                        }
+                        <strong>@(w.CurrentPrice ?? "No price yet")</strong>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+</div>
+
+@code {
+    #region State
+
+    /// <summary>True for the dark theme.</summary>
+    bool dark = true;
+
+    /// <summary>What the user typed. Empty means the logged-in user.</summary>
+    string input = "";
+
+    /// <summary>SteamID64 of the logged-in user, or null.</summary>
+    string? loggedInId;
+
+    /// <summary>The wishlist currently shown.</summary>
+    List<WishlistItem> items = new();
+
+    /// <summary>"your" or the other person's name, for the summary line.</summary>
+    string? shownName;
+
+    /// <summary>True while Steam is being asked.</summary>
+    bool loading = false;
+
+    /// <summary>A status or error line.</summary>
+    string message = "";
+
+    /// <summary>How the games are ordered.</summary>
+    string sortBy = "sale";
+
+    /// <summary>True to hide games that aren't discounted.</summary>
+    bool saleOnly = false;
+
+    #endregion
+
+    #region Setup
+
+    /// <summary>Finds the logged-in user and imports their wishlist straight away.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await Auth.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated == true)
+        {
+            loggedInId = state.User
+                .FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?.Split('/').Last();
+        }
+
+        if (loggedInId is not null) await Import(false);
+        else message = "Log in with Steam, or type a SteamID, custom name or profile link above.";
+    }
+
+    /// <summary>Switches between light and dark theme.</summary>
+    void ToggleTheme() => dark = !dark;
+
+    /// <summary>Imports when Enter is pressed in the box.</summary>
+    async Task InputKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await Import(false);
+    }
+
+    #endregion
+
+    #region Importing
+
+    /// <summary>
+    /// Reads the wishlist of whoever is typed in the box (or the logged-in user) from Steam.
+    /// </summary>
+    /// <param name="force">True to ask Steam again instead of reusing a recent copy.</param>
+    async Task Import(bool force)
+    {
+        loading = true;
+        message = "";
+        StateHasChanged();
+
+        try
+        {
+            string? id = string.IsNullOrWhiteSpace(input) ? loggedInId : await Steam.ResolveSteamIdAsync(input);
+            if (id is null)
+            {
+                message = "Couldn't find that Steam user.";
+                items = new();
+                return;
+            }
+
+            var list = await Steam.GetWishlistAsync(id, force);
+            if (list is null)
+            {
+                message = "Steam didn't answer. Try again in a minute.";
+                return;
+            }
+
+            items = list;
+            shownName = id == loggedInId ? "your" : (await Steam.GetDisplayNameAsync(id) ?? "that") + "'s";
+            if (list.Count == 0)
+                message = "Nothing came back. The wishlist is empty, or this user's Steam privacy for game details isn't set to Public.";
+        }
+        catch (Exception ex)
+        {
+            message = "Something went wrong: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    #endregion
+
+    #region Display
+
+    /// <summary>The games to show, filtered and sorted.</summary>
+    IEnumerable<WishlistItem> Visible
+    {
+        get
+        {
+            var list = saleOnly ? items.Where(w => w.OnSale) : items;
+            return sortBy switch
+            {
+                "name" => list.OrderBy(w => w.Name),
+                "added" => list.OrderByDescending(w => w.DateAdded ?? DateTime.MinValue),
+                "priority" => list.OrderBy(w => w.Priority == 0 ? int.MaxValue : w.Priority),
+                _ => list.OrderByDescending(w => w.DiscountPercent).ThenBy(w => w.Priority == 0 ? int.MaxValue : w.Priority)
+            };
+        }
+    }
+
+    #endregion
+
+}
