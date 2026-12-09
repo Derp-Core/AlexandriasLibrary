@@ -9,7 +9,6 @@ namespace LibraryOfAlexandria.Models
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string? Id { get; set; }
-        [Required]
         public string SteamId { get; set; }
         [Required]
         public string UserName { get; set; }

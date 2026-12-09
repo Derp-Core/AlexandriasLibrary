@@ -1,13 +1,17 @@
 ﻿@page "/library"
+@implements IDisposable
 @using LibraryOfAlexandria.Models
 @using LibraryOfAlexandria.Services
-@using Microsoft.AspNetCore.Components.Authorization
 @rendermode InteractiveServer
 @inject SteamService Steam
 @inject SteamSpyService SteamSpy
 @inject SteamStoreService Store
+@inject CompletionService Completion
+@inject CustomTagService MyTags
+@inject ArchipelagoService Archipelago
 @inject AuthenticationStateProvider Auth
 @inject IJSRuntime JS
+@attribute [Authorize]
 
 <PageTitle>Library</PageTitle>
 
@@ -17,13 +21,9 @@
     <header class="page-header">
         <h1>Alexandria's Library</h1>
         <div class="header-actions">
-            @if (loggedInId is null)
+            @if (loggedInId != null)
             {
-                <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
-            }
-            else
-            {
-                <span class="muted">Logged in as @loggedInUser</span>
+                <span class="muted">Logged in as @(loggedInUser ?? loggedInId)</span>
                 <a class="btn-link-pill" href="/steam/logout" data-enhance-nav="false">Log out</a>
             }
             <button class="pill" @onclick="ToggleTheme">@(dark ? "Light mode" : "Dark mode")</button>
@@ -32,15 +32,21 @@
 
     @* ===== Toolbar: lookup, search, sort, view ===== *@
     <div class="toolbar">
-        <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
-        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button>
+        @* !!!!Commented out because this is taken care of in login page!!!! *@
+        @* <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
+        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button> *@
         <input class="grow" @bind="search" @bind:event="oninput" placeholder="Search your games..." />
-        <select @bind="sortBy">
+        <select @bind="sortBy" disabled="@shuffling">
             <option value="name">Name (A-Z)</option>
             <option value="most">Most played</option>
             <option value="least">Least played</option>
+            @if (randomRank.Count > 0)
+            {
+                <option value="random">Random (shuffled)</option>
+            }
         </select>
-        <button class="pill" @onclick="ToggleView">@(grid ? "List view" : "Grid view")</button>
+        <button class="pill" @onclick="ToggleView" disabled="@shuffling">@(grid ? "List view" : "Grid view")</button>
+        <button class="pill" @onclick="TogglePicker">Random picker</button>
     </div>
 
     @if (loadingLibrary)
@@ -48,9 +54,120 @@
         <div class="spinner"></div>
     }
     <p class="muted">@message</p>
+
+    @* ===== Filters: status, Archipelago, tag chips, tag search, played filter ===== *@
     @if (games.Count > 0)
     {
-        <p class="muted">Showing @VisibleGames.Count() of @games.Count games</p>
+        <div class="filter-bar">
+            <div class="filter-row">
+                <select @bind="statusFilter">
+                    <option value="all">Any status</option>
+                    @foreach (var s in CompletionStatuses.All)
+                    {
+                        <option value="@s">@s</option>
+                    }
+                </select>
+                <select @bind="apFilter">
+                    <option value="all">Archipelago: any</option>
+                    <option value="yes">Archipelago: supported only</option>
+                    <option value="maybe">Archipelago: supported or maybe</option>
+                </select>
+                <input class="grow" @bind="tagSearch" @bind:event="oninput" placeholder="Search tags (for example co-op)..." />
+                <select @bind="playFilter">
+                    <option value="all">Played and unplayed</option>
+                    <option value="played">Played only</option>
+                    <option value="unplayed">Unplayed only</option>
+                </select>
+                <label class="check"><input type="checkbox" @bind="matchAll" /> Match all selected tags</label>
+                <button class="pill" @onclick="ClearFilters">Clear filters</button>
+            </div>
+
+            @if (loadingTags)
+            {
+                <small class="muted">Loading tags: @tagsDone / @games.Count (tag filters update as they arrive)</small>
+            }
+            @if (tagNote != "")
+            {
+                <small class="muted">@tagNote</small>
+            }
+            @if (loadingAchievements)
+            {
+                <small class="muted">Loading achievements: @achievementsDone / @games.Count (automatic statuses update as they arrive)</small>
+            }
+
+            @{
+                var customNames = CustomTagNames;
+            }
+            <div class="chips">
+                @foreach (var (tag, count) in ChipTags)
+                {
+                    <button class="chip @(customNames.Contains(tag) ? "custom" : "") @(selectedTags.Contains(tag) ? "on" : "")"
+                            @onclick="() => ToggleTag(tag)">
+                        @tag <span class="count">: @count</span>
+                    </button>
+                }
+            </div>
+
+            @* ----- Auto tags: rules that tag many games at once ----- *@
+            @if (CanEditStatus || rules.Count > 0)
+            {
+                <div class="auto-box">
+                    <div class="auto-head">
+                        <strong>Auto tags</strong>
+                        @if (CanEditStatus)
+                        {
+                            <button class="pill" @onclick="NewRule">+ Auto tag</button>
+                        }
+                    </div>
+
+                    @if (rules.Count == 0)
+                    {
+                        <small class="muted">
+                            An auto tag gives itself to every game that matches a rule you set, such as
+                            "any of Co-op or Multiplayer", hours played, or achievement percentage.
+                        </small>
+                    }
+                    <div class="auto-rules">
+                        @foreach (var r in rules)
+                        {
+                            <span class="chip custom auto @(selectedTags.Contains(r.Name) ? "on" : "")" title="@r.Describe()">
+                                <span @onclick="() => ToggleTag(r.Name)">@r.Name <span class="count">@RuleCount(r)</span></span>
+                                @if (CanEditStatus)
+                                {
+                                    <button class="tag-x" title="Edit this rule" @onclick="() => EditRule(r)">✎</button>
+                                    <button class="tag-x" title="Delete this rule" @onclick="() => DeleteRule(r)">✕</button>
+                                }
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @* ===== Random picker controls (its own component) ===== *@
+    @if (showPicker && games.Count > 0)
+    {
+        <RandomPicker Games="FilteredGames.ToList()"
+                      Busy="shuffling"
+                      StillLoading="@(loadingTags || loadingAchievements)"
+                      OnShuffle="RunShuffle"
+                      OnClose="ClosePicker" />
+    }
+
+    @* ===== Count and shuffle note ===== *@
+    @if (games.Count > 0)
+    {
+        <p class="muted">
+            Showing @VisibleGames.Count() of @games.Count games
+            @if (RanksVisible && !shuffling)
+            {
+                <span>
+                    &mdash; shuffled order: <strong>@(games.FirstOrDefault(g => RankOf(g.AppId) == 0)?.Name)</strong>
+                    is the top pick. Not feeling it? Take #2. Use the sort menu to go back to A-Z.
+                </span>
+            }
+        </p>
     }
 
     @* ===== My PC: detected values, all editable ===== *@
@@ -71,15 +188,61 @@
     @* ===== Two columns: games on the left, details on the right ===== *@
     <div class="library-layout @(selected is not null ? "has-details" : "")">
 
-        @* ----- Left: game cards ----- *@
+        @* ----- Left: game cards (each one can flip to show the Steam logo) ----- *@
         <div class="@(grid ? "game-grid" : "game-list")">
             @foreach (var g in VisibleGames)
             {
-                <div class="game-card @(selected?.AppId == g.AppId ? "selected" : "")" @onclick="() => Select(g)">
-                    <img src="@g.HeaderUrl" loading="lazy" />
-                    <div class="card-info">
-                        <h4>@g.Name</h4>
-                        <small class="muted">@FormatHours(g.PlaytimeMinutes)</small>
+                var rank = RankOf(g.AppId);
+
+                @* The flip and movement styles on these cards are set by hwinfo.js, so the
+                   class and style on .flip-inner must stay fixed or Blazor will wipe them. *@
+                <div @key="g.AppId"
+                     class="game-card @(selected?.AppId == g.AppId ? "selected" : "") @(RanksVisible && rank == 0 ? "winner" : "")"
+                     data-appid="@g.AppId"
+                     @onclick="() => Select(g)">
+                    <div class="flip-inner">
+
+                        @* Front: the game *@
+                        <div class="flip-face flip-front">
+                            <img src="@g.HeaderUrl" loading="lazy" />
+                            @if (RanksVisible && rank is not null)
+                            {
+                                <span class="rank-badge">#@(rank + 1)</span>
+                            }
+                            <div class="card-info">
+                                <h4 title="@g.Name">@g.Name</h4>
+                                <small class="muted">@FormatHours(g.PlaytimeMinutes)</small>
+                                <span class="status-badge @CompletionStatuses.CssClass(g.Status)">@g.Status</span>
+                            </div>
+
+
+                            @* Back: just the Steam logo *@
+                            <div class="flip-face flip-back evened-out">
+                                <img src="@SteamLogoUrl" alt="Steam" style="height:20px; width: 50px;  margin-left: 5px; margin-bottom: 5px" />
+
+
+                                @* Archipelago logo in the corner: color = supported, ? = maybe, grey = not supported *@
+                                <span class="ap-mark ap-@(g.ArchipelagoStatus)" title="@ApTitle(g)"   >
+                                    <span class="ap-fallback">AP</span>
+
+                                    <img src="images/archipelago.png" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" />
+                                    @if (g.ArchipelagoStatus == ArchipelagoService.Maybe)
+                                    {
+                                        <span class="ap-q">?</span>
+                                    }
+
+                               
+
+                                </span>
+
+
+
+                            </div>
+
+
+                        </div>
+
+                     
                     </div>
                 </div>
             }
@@ -100,6 +263,62 @@
                     <div class="spinner"></div>
                 }
 
+                <h5>Completion</h5>
+                <p>
+                    <span class="status-badge @CompletionStatuses.CssClass(selected.Status)">@selected.Status</span>
+                    <small class="muted">@(selected.IsManual ? "Set by you" : "Automatic")</small>
+                </p>
+                @if (CanEditStatus)
+                {
+                    <select value="@(selected.ManualStatus ?? "auto")" @onchange="SetStatus">
+                        <option value="auto">Automatic (currently @selected.AutoStatus)</option>
+                        @foreach (var s in CompletionStatuses.All)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                    @if (selected.IsManual)
+                    {
+                        <br />
+                        <small class="muted">This no longer updates on its own. Choose Automatic to go back.</small>
+                    }
+                }
+                else
+                {
+                    <small class="muted">Log in as this user to change a game's status.</small>
+                }
+
+                <h5>Archipelago</h5>
+                <p>
+                    <span class="ap-mark inline ap-@(selected.ArchipelagoStatus)">
+                        <span class="ap-fallback">AP</span>
+                        <img src="images/archipelago.png" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" />
+                        @if (selected.ArchipelagoStatus == ArchipelagoService.Maybe)
+                        {
+                            <span class="ap-q">?</span>
+                        }
+                    </span>
+                    @if (selected.ArchipelagoStatus == ArchipelagoService.Supported)
+                    {
+                        <strong>Supported</strong>
+                        <small class="muted">listed as "@selected.ArchipelagoName". Some games also need a mod or setup first.</small>
+                    }
+                    else if (selected.ArchipelagoStatus == ArchipelagoService.Maybe)
+                    {
+                        <strong>Maybe supported</strong>
+                        <small class="muted">
+                            The closest game on the list is "@selected.ArchipelagoName", but the names differ enough that
+                            this can't be confirmed. Check the list yourself.
+                        </small>
+                    }
+                    else
+                    {
+                        <strong>Not supported</strong>
+                        <small class="muted">Not on Archipelago's list. This is matched by game name, so a game under a very different title could be missed.</small>
+                    }
+                </p>
+                <a href="https://archipelago.gg/games" target="_blank" rel="noopener">Archipelago's supported games and setup guides</a>
+
                 <h5>Achievements</h5>
                 @if (selected.AchievementsTotal is not null && selected.AchievementsTotal > 0)
                 {
@@ -112,13 +331,51 @@
                     <p class="muted">None, or not visible.</p>
                 }
 
-                <h5>Tags</h5>
-                <div>
+                <h5>Tags <small class="muted">(click one to filter)</small></h5>
+                <div class="tag-list">
+
+                    @* Steam's own tags: blue *@
                     @foreach (var t in selected.Tags)
                     {
-                        <span class="tag">@t</span>
+                        <span class="tag steam clickable @(selectedTags.Contains(t) ? "on" : "")" @onclick="() => ToggleTag(t)">@t</span>
+                    }
+
+                    @* Tags you added to this game: orange, with an X to remove *@
+                    @foreach (var t in selected.CustomTags)
+                    {
+                        <span class="tag custom clickable @(selectedTags.Contains(t) ? "on" : "")">
+                            <span @onclick="() => ToggleTag(t)">@t</span>
+                            @if (CanEditStatus)
+                            {
+                                <button class="tag-x" title="Remove this tag" @onclick="() => RemoveCustomTag(t)">✕</button>
+                            }
+                        </span>
+                    }
+
+                    @* Tags from your auto tag rules: orange with a dashed edge, managed from the Auto tags box *@
+                    @foreach (var t in selected.AutoTags)
+                    {
+                        <span class="tag custom auto clickable @(selectedTags.Contains(t) ? "on" : "")"
+                              title="Applied automatically by an auto tag rule"
+                              @onclick="() => ToggleTag(t)">@t</span>
+                    }
+
+                    @if (selected.Tags.Count == 0 && selected.CustomTags.Count == 0 && selected.AutoTags.Count == 0)
+                    {
+                        <small class="muted">No tags yet.</small>
                     }
                 </div>
+                @if (CanEditStatus)
+                {
+                    <button class="pill" @onclick="OpenTagModal">+ Add tag</button>
+                }
+                else
+                {
+                    <small class="muted">
+                        To add your own tags, log in with Steam and load your own library
+                        (you are @(loggedInId is null ? "not logged in" : "viewing someone else's library")).
+                    </small>
+                }
 
                 <h5>System check</h5>
                 @if (requirementsError != "")
@@ -181,6 +438,144 @@
             </aside>
         }
     </div>
+
+    @* ===== Popup: add a tag to the selected game ===== *@
+    @if (showTagModal && selected is not null)
+    {
+        <div class="modal-backdrop" @onclick="CloseTagModal">
+            <div class="modal-card" @onclick="() => { }" @onclick:stopPropagation="true">
+                <h3>Add a tag to @selected.Name</h3>
+
+                <div class="modal-tabs">
+                    <button class="pill @(tagMode == "new" ? "primary" : "")" @onclick='() => { tagMode = "new"; tagError = ""; }'>New tag</button>
+                    <button class="pill @(tagMode == "existing" ? "primary" : "")" @onclick='() => { tagMode = "existing"; tagError = ""; }'>Use an existing tag</button>
+                </div>
+
+                @if (tagMode == "new")
+                {
+                    <label class="modal-label">
+                        Name or descriptor
+                        <input maxlength="@CustomTagService.MaxLength" placeholder="For example: Backlog, Play with Sam"
+                               @bind="newTag" @bind:event="oninput" @onkeydown="NewTagKey" />
+                    </label>
+                }
+                else
+                {
+                    <label class="modal-label">
+                        Search the tags you've made
+                        <input placeholder="Search..." @bind="existingSearch" @bind:event="oninput" />
+                    </label>
+                    <div class="modal-list">
+                        @foreach (var (tag, count) in ExistingTagChoices)
+                        {
+                            <button class="chip custom" @onclick="() => UseExistingTag(tag)">@tag <span class="count">@count</span></button>
+                        }
+                        @if (!ExistingTagChoices.Any())
+                        {
+                            <small class="muted">
+                                @(ManualTagNames.Count == 0 ? "You haven't made any tags yet. Use the New tag tab." : "No tags match, or this game already has them all.")
+                            </small>
+                        }
+                    </div>
+                }
+
+                @if (tagError != "")
+                {
+                    <p class="modal-error">@tagError</p>
+                }
+
+                <div class="modal-actions">
+                    <button class="pill" @onclick="CloseTagModal">Cancel</button>
+                    @if (tagMode == "new")
+                    {
+                        <button class="pill primary" @onclick="SaveNewTag">Save tag</button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @* ===== Popup: make or edit an auto tag rule ===== *@
+    @if (showRuleModal)
+    {
+        <div class="modal-backdrop" @onclick="CloseRuleModal">
+            <div class="modal-card wide" @onclick="() => { }" @onclick:stopPropagation="true">
+                <h3>@(rules.Any(r => r.Id == draft.Id) ? "Edit auto tag" : "New auto tag")</h3>
+
+                <label class="modal-label">
+                    Tag name
+                    <input maxlength="@CustomTagService.MaxLength" placeholder="For example: any-Multiplayer"
+                           @bind="draft.Name" @bind:event="oninput" />
+                </label>
+                <small class="muted">Games get this tag when they pass every check you turn on below.</small>
+
+                @* ----- Check 1: other tags ----- *@
+                <h5>1. Has these tags</h5>
+                <div class="modal-list">
+                    @foreach (var t in draft.Tags)
+                    {
+                        <button class="chip custom on" @onclick="() => ToggleDraftTag(t)">@t ✕</button>
+                    }
+                    @if (draft.Tags.Count == 0)
+                    {
+                        <small class="muted">No tags picked. Skip this check by leaving it empty.</small>
+                    }
+                </div>
+                @if (draft.Tags.Count > 1)
+                {
+                    <label class="modal-label inline">
+                        A game needs
+                        <select @bind="draft.MatchAll">
+                            <option value="@false">any one of these tags</option>
+                            <option value="@true">all of these tags</option>
+                        </select>
+                    </label>
+                }
+                <input placeholder="Search tags to add (for example co-op)..." @bind="ruleTagSearch" @bind:event="oninput" />
+                <div class="modal-list">
+                    @foreach (var (tag, count) in RuleTagChoices)
+                    {
+                        <button class="chip" @onclick="() => ToggleDraftTag(tag)">@tag <span class="count">@count</span></button>
+                    }
+                </div>
+
+                @* ----- Check 2: hours played ----- *@
+                <h5><label class="check"><input type="checkbox" @bind="draft.UseHours" /> 2. Hours played</label></h5>
+                @if (draft.UseHours)
+                {
+                    <div class="modal-range">
+                        <label>From <input type="number" min="0" step="0.5" @bind="draft.MinHours" /></label>
+                        <label>to <input type="number" min="0" step="0.5" @bind="draft.MaxHours" /></label>
+                        <span>hours</span>
+                    </div>
+                    <small class="muted">Leave "to" empty for no upper limit. From 0 to 0 means never played.</small>
+                }
+
+                @* ----- Check 3: achievements ----- *@
+                <h5><label class="check"><input type="checkbox" @bind="draft.UseAchievements" /> 3. Achievement percentage</label></h5>
+                @if (draft.UseAchievements)
+                {
+                    <div class="modal-range">
+                        <label>From <input type="number" min="0" max="100" step="1" @bind="draft.MinPercent" /></label>
+                        <label>to <input type="number" min="0" max="100" step="1" @bind="draft.MaxPercent" /></label>
+                        <span>%</span>
+                    </div>
+                    <small class="muted">Games with no achievements, or whose achievements haven't loaded yet, don't match.</small>
+                }
+
+                @if (ruleError != "")
+                {
+                    <p class="modal-error">@ruleError</p>
+                }
+
+                <div class="modal-actions">
+                    <small class="muted">@MatchPreview</small>
+                    <button class="pill" @onclick="CloseRuleModal">Cancel</button>
+                    <button class="pill primary" @onclick="SaveRule">Save auto tag</button>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -201,7 +596,7 @@
     /// <summary>Title search text.</summary>
     string search = "";
 
-    /// <summary>Sort choice: "name", "most", or "least".</summary>
+    /// <summary>Sort choice: "name", "most", "least", or "random" (after a shuffle).</summary>
     string sortBy = "name";
 
     /// <summary>The resolved SteamID64 of the loaded user.</summary>
@@ -236,23 +631,136 @@
 
     #endregion
 
+    #region Filter fields
+
+    /// <summary>Text typed into the tag search box.</summary>
+    string tagSearch = "";
+
+    /// <summary>The tags currently selected as filters.</summary>
+    readonly HashSet<string> selectedTags = new();
+
+    /// <summary>True: a game needs every selected tag. False: any one selected tag is enough.</summary>
+    bool matchAll = true;
+
+    /// <summary>Played filter: "all", "played", or "unplayed".</summary>
+    string playFilter = "all";
+
+    /// <summary>Completion status filter: "all" or one of the CompletionStatuses.</summary>
+    string statusFilter = "all";
+
+    /// <summary>Archipelago filter: "all" or "yes" for supported games only.</summary>
+    string apFilter = "all";
+
+    /// <summary>True while tags are loading in the background.</summary>
+    bool loadingTags = false;
+
+    /// <summary>How many games the background tag loader has finished.</summary>
+    int tagsDone = 0;
+
+    /// <summary>A line telling how the last tag load went (how many came from the fast route).</summary>
+    string tagNote = "";
+
+    /// <summary>True while achievements are loading in the background.</summary>
+    bool loadingAchievements = false;
+
+    /// <summary>How many games the background achievement loader has finished.</summary>
+    int achievementsDone = 0;
+
+    /// <summary>Lets us stop the background loaders when a new library loads or the page closes.</summary>
+    CancellationTokenSource? tagCts;
+
+    #endregion
+
     #region Filtering and sorting
 
-    /// <summary>The games to show: filtered by the search box and ordered by the sort choice.</summary>
-    IEnumerable<OwnedGame> VisibleGames
+    /// <summary>
+    /// The games that pass the library filters (title, status, Archipelago, tags, played state),
+    /// in no particular order.
+    /// </summary>
+    IEnumerable<OwnedGame> FilteredGames
     {
         get
         {
             var list = games.Where(g =>
                 search == "" || g.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
 
+            if (statusFilter != "all") list = list.Where(g => g.Status == statusFilter);
+            if (apFilter == "yes") list = list.Where(g => g.ArchipelagoStatus == ArchipelagoService.Supported);
+            if (apFilter == "maybe") list = list.Where(g => g.ArchipelagoStatus != ArchipelagoService.None);
+            if (playFilter == "played") list = list.Where(g => g.PlaytimeMinutes > 0);
+            if (playFilter == "unplayed") list = list.Where(g => g.PlaytimeMinutes == 0);
+
+            if (selectedTags.Count > 0)
+            {
+                list = matchAll
+                    ? list.Where(g => selectedTags.All(t => g.AllTags.Contains(t)))
+                    : list.Where(g => selectedTags.Any(t => g.AllTags.Contains(t)));
+            }
+
+            return list;
+        }
+    }
+
+    /// <summary>
+    /// The games to show: the filtered games, ordered by the sort choice. In "random" order the
+    /// shuffled games come first in their picked order, then any others A-Z.
+    /// </summary>
+    IEnumerable<OwnedGame> VisibleGames
+    {
+        get
+        {
+            var list = FilteredGames;
+
             return sortBy switch
             {
                 "most" => list.OrderByDescending(g => g.PlaytimeMinutes),
                 "least" => list.OrderBy(g => g.PlaytimeMinutes),
+                "random" => list
+                    .OrderBy(g => randomRank.TryGetValue(g.AppId, out var r) ? r : int.MaxValue)
+                    .ThenBy(g => g.Name),
                 _ => list.OrderBy(g => g.Name)
             };
         }
+    }
+
+    /// <summary>
+    /// The tag chips to show: selected tags first, then the most common ones,
+    /// narrowed by the tag search box.
+    /// </summary>
+    IEnumerable<(string Tag, int Count)> ChipTags
+    {
+        get
+        {
+            var counts = games
+                .SelectMany(g => g.AllTags)
+                .GroupBy(t => t, StringComparer.OrdinalIgnoreCase)
+                .Select(grp => (Tag: grp.Key, Count: grp.Count()))
+                .Where(c => selectedTags.Contains(c.Tag)
+                         || tagSearch == ""
+                         || c.Tag.Contains(tagSearch, StringComparison.OrdinalIgnoreCase));
+
+            return counts
+                .OrderByDescending(c => selectedTags.Contains(c.Tag))
+                .ThenByDescending(c => c.Count)
+                .ThenBy(c => c.Tag)
+                .Take(tagSearch == "" ? 40 : 80);
+        }
+    }
+
+    /// <summary>Adds the tag to the filter, or removes it if it is already selected.</summary>
+    void ToggleTag(string tag)
+    {
+        if (!selectedTags.Remove(tag)) selectedTags.Add(tag);
+    }
+
+    /// <summary>Resets every filter (but not the title search or sort).</summary>
+    void ClearFilters()
+    {
+        selectedTags.Clear();
+        tagSearch = "";
+        playFilter = "all";
+        statusFilter = "all";
+        apFilter = "all";
     }
 
     /// <summary>Formats minutes as "45 min" or "12.5 hrs".</summary>
@@ -265,16 +773,23 @@
 
     /// <summary>SteamID64 of the logged-in user, or null if logged out.</summary>
     string? loggedInId;
+
+    /// <summary>Display name of the logged-in user, or null if not available.</summary>
     string? loggedInUser;
 
-    /// <summary>Reads the Steam ID from the login cookie and auto-loads that user's library.</summary>
+    /// <summary>True only when the logged-in user is looking at their own library.</summary>
+    bool CanEditStatus => loggedInId is not null && loggedInId == steamId;
+
+    /// <summary>Reads the Steam ID and name from the login cookie and auto-loads that user's library.</summary>
     protected override async Task OnInitializedAsync()
     {
         var state = await Auth.GetAuthenticationStateAsync();
-        if(state.User.Identity?.IsAuthenticated == true)
+        if (state.User.Identity?.IsAuthenticated == true)
         {
-            loggedInUser = state.User.FindFirst(System.Security.Claims.ClaimTypes.Name)!.Value;
-            loggedInId = state.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value.Split('/').Last();
+            loggedInUser = state.User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+            loggedInId = state.User
+                .FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?.Split('/').Last();
         }
 
         if (loggedInId is not null)
@@ -308,10 +823,114 @@
     #region View
 
     /// <summary>Switches between grid and list layout.</summary>
-    void ToggleView() => grid = !grid;
+    void ToggleView()
+    {
+        if (!shuffling) grid = !grid;
+    }
 
     /// <summary>Switches between light and dark theme.</summary>
     void ToggleTheme() => dark = !dark;
+
+    /// <summary>True while the random picker controls are open.</summary>
+    bool showPicker = false;
+
+    /// <summary>Opens or closes the random picker controls.</summary>
+    void TogglePicker() => showPicker = !showPicker;
+
+    /// <summary>Closes the random picker controls.</summary>
+    void ClosePicker() => showPicker = false;
+
+    #endregion
+
+    #region Shuffle
+
+    /// <summary>
+    /// The Steam logo shown on the back of each card. If it doesn't load, save the logo to
+    /// wwwroot/images/steam-logo.svg and use "images/steam-logo.svg" instead.
+    /// </summary>
+    const string SteamLogoUrl = "https://store.cloudflare.steamstatic.com/public/shared/images/header/logo_steam.svg";
+
+    /// <summary>The CSS selector hwinfo.js uses to find the grid of cards.</summary>
+    const string GridSelector = ".game-grid";
+
+    /// <summary>True only while the animation is running.</summary>
+    bool shuffling = false;
+
+    /// <summary>True once the cards are face up again, so rank numbers don't spoil the order early.</summary>
+    bool showRanks = false;
+
+    /// <summary>Each shuffled game's place in the picked order (0 is the top pick), by app ID.</summary>
+    readonly Dictionary<int, int> randomRank = new();
+
+    /// <summary>How many games were part of the last shuffle.</summary>
+    int rankedCount = 0;
+
+    /// <summary>True when rank numbers should be shown: the sort is "random" and the reveal is done.</summary>
+    bool RanksVisible => showRanks && sortBy == "random";
+
+    /// <summary>A game's place in the shuffled order (0 is the top pick), or null if it wasn't shuffled.</summary>
+    int? RankOf(int appId) =>
+        randomRank.TryGetValue(appId, out var r) && r < rankedCount ? r : null;
+
+    /// <summary>
+    /// Runs the shuffle on the real library grid. The browser does the animation (hwinfo.js);
+    /// this method only tells it which step comes next and re-sorts the page in between.
+    /// </summary>
+    /// <param name="rankedPool">The games picked for the shuffle, best pick first.</param>
+    async Task RunShuffle(List<OwnedGame> rankedPool)
+    {
+        if (shuffling || rankedPool.Count == 0) return;
+
+        shuffling = true;
+        try
+        {
+            // Setup: grid view, details panel closed, rank numbers hidden
+            grid = true;
+            Close();
+            showRanks = false;
+            await InvokeAsync(StateHasChanged);
+            await Task.Delay(150);   // let the grid lay out before the browser measures it
+
+            // 1 and 2: flip every card to the Steam logo, then swap places around the grid
+            await JS.InvokeVoidAsync("libShuffle.flipDown", GridSelector);
+            await JS.InvokeVoidAsync("libShuffle.scatter", GridSelector, 4);
+
+            // 3: re-sort the page. The picked games come first, in the picked order.
+            randomRank.Clear();
+            for (int i = 0; i < rankedPool.Count; i++) randomRank[rankedPool[i].AppId] = i;
+            rankedCount = rankedPool.Count;
+            sortBy = "random";
+            await InvokeAsync(StateHasChanged);
+            await Task.Delay(120);   // let the browser move the cards into the new order
+
+            // 4: the cards glide from where they were to their new places
+            await JS.InvokeVoidAsync("libShuffle.glide", GridSelector, 900);
+
+            // 5: flip face up, first place first
+            showRanks = true;
+            await InvokeAsync(StateHasChanged);
+            await JS.InvokeVoidAsync("libShuffle.flipUp", GridSelector);
+        }
+        catch (Exception ex)
+        {
+            message = $"The shuffle stopped: {ex.Message}";
+            try { await JS.InvokeVoidAsync("libShuffle.reset", GridSelector); } catch { }
+        }
+        finally
+        {
+            shuffling = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <summary>Forgets the shuffled order and goes back to A-Z.</summary>
+    void ClearShuffle()
+    {
+        randomRank.Clear();
+        rankedCount = 0;
+        showRanks = false;
+        if (sortBy == "random") sortBy = "name";
+    }
 
     #endregion
 
@@ -329,8 +948,32 @@
             steamId = id;
             games = await Steam.GetOwnedGamesAsync(id);
             loadedIds.Clear();
+            selectedTags.Clear();
             message = games.Count == 0 ? "No games found. Is the profile public?" : "";
             Close();
+            ClearShuffle();
+
+            foreach (var g in games)
+            {
+                // Bring back any statuses the user set by hand
+                g.ManualStatus = Completion.Get(id, g.AppId);
+
+                // Check each game against Archipelago's supported list
+                (g.ArchipelagoStatus, g.ArchipelagoName) = Archipelago.Lookup(g.Name);
+
+                // Bring back the user's own tags
+                g.CustomTags = MyTags.Get(id, g.AppId);
+            }
+
+            // Load the auto tag rules and give each game the auto tags it qualifies for
+            rules = MyTags.GetRules(id);
+            ApplyRules();
+
+            // Stop any earlier loaders, then start new ones for this library
+            tagCts?.Cancel();
+            tagCts = new CancellationTokenSource();
+            _ = LoadAllTagsAsync(games.ToList(), tagCts.Token);
+            _ = LoadAllAchievementsAsync(games.ToList(), id, tagCts.Token);
         }
         catch (Exception ex)
         {
@@ -342,6 +985,415 @@
         }
     }
 
+    /// <summary>
+    /// Loads tags for every game in the background. Cached games are instant;
+    /// uncached ones wait one second each to respect SteamSpy's rate limit.
+    /// </summary>
+    async Task LoadAllTagsAsync(List<OwnedGame> list, CancellationToken ct)
+    {
+        loadingTags = true;
+        tagsDone = 0;
+        tagNote = "";
+
+        try
+        {
+            // Fast route: ask Steam's store for 50 games per request. Tags show up batch by batch.
+            async Task ShowBatch()
+            {
+                int done = 0;
+                foreach (var g in list)
+                {
+                    var cached = SteamSpy.GetCached(g.AppId);
+                    if (cached is null) continue;
+                    g.Tags = cached;
+                    done++;
+                }
+                tagsDone = done;
+
+                if (!shuffling)
+                {
+                    ApplyRules();
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+
+            int fast = await SteamSpy.PreloadFromStoreAsync(list.Select(g => g.AppId), ShowBatch, ct);
+            int leftOver = list.Count(g => !SteamSpy.IsCached(g.AppId));
+            if (fast > 0 || leftOver > 0)
+            {
+                tagNote = $"{fast} games' tags came from Steam's store in batches."
+                    + (leftOver > 0 ? $" {leftOver} more are loading one per second from SteamSpy." : "");
+            }
+
+            tagsDone = 0;   // the loop below counts every game again, quickly for cached ones
+
+            foreach (var g in list)
+            {
+                if (ct.IsCancellationRequested) return;
+
+                bool wasCached = SteamSpy.IsCached(g.AppId);
+                try
+                {
+                    g.Tags = await SteamSpy.GetTopTagsAsync(g.AppId);
+                }
+                catch { /* skip games SteamSpy can't answer for */ }
+
+                tagsDone++;
+
+                // Redraw every few games, or every game when each one takes a second anyway.
+                // Skipped during a shuffle so the animation isn't interrupted.
+                if (!shuffling && (!wasCached || tagsDone % 20 == 0))
+                {
+                    ApplyRules();
+                    await InvokeAsync(StateHasChanged);
+                }
+
+                if (!wasCached) await Task.Delay(1000, ct);
+            }
+        }
+        catch (OperationCanceledException) { /* a new library was loaded, or the page closed */ }
+        finally
+        {
+            SteamSpy.Flush();   // save whatever tags were fetched, even if we stopped early
+
+            if (!ct.IsCancellationRequested)
+            {
+                loadingTags = false;
+                ApplyRules();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Loads achievement counts for every game in the background, so automatic
+    /// statuses and filters work without clicking each game.
+    /// </summary>
+    async Task LoadAllAchievementsAsync(List<OwnedGame> list, string forSteamId, CancellationToken ct)
+    {
+        loadingAchievements = true;
+        achievementsDone = 0;
+
+        try
+        {
+            foreach (var g in list)
+            {
+                if (ct.IsCancellationRequested) return;
+
+                try
+                {
+                    var ach = await Steam.GetAchievementsAsync(forSteamId, g.AppId);
+                    if (ach is not null)
+                    {
+                        g.AchievementsEarned = ach.Value.Earned;
+                        g.AchievementsTotal = ach.Value.Total;
+                    }
+                }
+                catch { /* no achievements or not visible */ }
+
+                achievementsDone++;
+                if (!shuffling && achievementsDone % 10 == 0)
+                {
+                    ApplyRules();
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+        }
+        finally
+        {
+            if (!ct.IsCancellationRequested)
+            {
+                loadingAchievements = false;
+                ApplyRules();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    /// <summary>Stops the background loaders when the page is closed.</summary>
+    public void Dispose() => tagCts?.Cancel();
+
+    #endregion
+
+    #region Completion status
+
+    /// <summary>
+    /// Saves the status chosen in the dropdown. "auto" removes the manual status,
+    /// so the game goes back to updating on its own.
+    /// </summary>
+    void SetStatus(ChangeEventArgs e)
+    {
+        if (selected is null || !CanEditStatus) return;
+
+        var value = e.Value?.ToString();
+        if (value is null || value == "auto")
+        {
+            Completion.Clear(steamId, selected.AppId);
+            selected.ManualStatus = null;
+        }
+        else
+        {
+            Completion.Set(steamId, selected.AppId, value);
+            selected.ManualStatus = value;
+        }
+    }
+
+    #endregion
+
+    #region Archipelago
+
+    /// <summary>The hover text for a game's Archipelago logo.</summary>
+    static string ApTitle(OwnedGame g) => g.ArchipelagoStatus switch
+    {
+        ArchipelagoService.Supported => "Supported by Archipelago",
+        ArchipelagoService.Maybe => $"Maybe supported: the closest Archipelago game is \"{g.ArchipelagoName}\"",
+        _ => "Not on Archipelago's supported list"
+    };
+
+    #endregion
+
+    #region Custom tags (one game at a time)
+
+    /// <summary>True while the "add a tag" popup is open.</summary>
+    bool showTagModal = false;
+
+    /// <summary>Which tab the popup is on: "new" or "existing".</summary>
+    string tagMode = "new";
+
+    /// <summary>Text typed into the new tag box.</summary>
+    string newTag = "";
+
+    /// <summary>Text typed into the existing-tag search box.</summary>
+    string existingSearch = "";
+
+    /// <summary>Error text shown in the popup, or empty.</summary>
+    string tagError = "";
+
+    /// <summary>Every tag the user added by hand to any game in the library.</summary>
+    HashSet<string> ManualTagNames =>
+        games.SelectMany(g => g.CustomTags).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Every orange tag (hand-made and automatic), used to color the filter chips.</summary>
+    HashSet<string> CustomTagNames =>
+        games.SelectMany(g => g.CustomTags.Concat(g.AutoTags)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Tags the user made before that the selected game doesn't have yet, narrowed by the
+    /// search box, most used first.
+    /// </summary>
+    IEnumerable<(string Tag, int Count)> ExistingTagChoices =>
+        games.SelectMany(g => g.CustomTags)
+            .GroupBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .Select(grp => (Tag: grp.Key, Count: grp.Count()))
+            .Where(c => selected is not null
+                     && !selected.CustomTags.Contains(c.Tag, StringComparer.OrdinalIgnoreCase)
+                     && (existingSearch == "" || c.Tag.Contains(existingSearch, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(c => c.Count)
+            .ThenBy(c => c.Tag)
+            .Take(60);
+
+    /// <summary>Opens the popup for the selected game.</summary>
+    void OpenTagModal()
+    {
+        if (!CanEditStatus) return;
+        tagMode = "new";
+        newTag = "";
+        existingSearch = "";
+        tagError = "";
+        showTagModal = true;
+    }
+
+    /// <summary>Closes the popup without saving.</summary>
+    void CloseTagModal() => showTagModal = false;
+
+    /// <summary>Saves the typed tag to the selected game.</summary>
+    void SaveNewTag()
+    {
+        if (AddTagToSelected(newTag)) showTagModal = false;
+    }
+
+    /// <summary>Adds a tag that already exists on another game.</summary>
+    void UseExistingTag(string tag)
+    {
+        if (AddTagToSelected(tag)) showTagModal = false;
+    }
+
+    /// <summary>Saves on Enter in the new tag box.</summary>
+    void NewTagKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") SaveNewTag();
+    }
+
+    /// <summary>
+    /// Adds a tag to the selected game and saves it. Returns false and sets tagError when the
+    /// tag can't be added.
+    /// </summary>
+    bool AddTagToSelected(string raw)
+    {
+        if (selected is null || !CanEditStatus) return false;
+
+        var tag = CustomTagService.Clean(raw);
+        if (tag == "") { tagError = "Type a name first."; return false; }
+
+        if (selected.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+        {
+            tagError = "That is already one of this game's Steam tags.";
+            return false;
+        }
+        if (selected.CustomTags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+        {
+            tagError = "This game already has that tag.";
+            return false;
+        }
+
+        // Reuse the spelling already in the library so "Co-op" and "co-op" stay one tag
+        var existing = games.SelectMany(g => g.AllTags)
+            .FirstOrDefault(t => t.Equals(tag, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null) tag = existing;
+
+        MyTags.Add(steamId, selected.AppId, tag);
+        selected.CustomTags.Add(tag);
+        tagError = "";
+        ApplyRules();   // a rule might use this tag
+        return true;
+    }
+
+    /// <summary>Removes a hand-made tag from the selected game, and from the filter if nothing else uses it.</summary>
+    void RemoveCustomTag(string tag)
+    {
+        if (selected is null || !CanEditStatus) return;
+
+        MyTags.Remove(steamId, selected.AppId, tag);
+        selected.CustomTags.RemoveAll(t => t.Equals(tag, StringComparison.OrdinalIgnoreCase));
+        ApplyRules();
+
+        if (!games.Any(g => g.AllTags.Contains(tag))) selectedTags.Remove(tag);
+    }
+
+    #endregion
+
+    #region Auto tags (rules that tag many games at once)
+
+    /// <summary>The user's saved auto tag rules.</summary>
+    List<AutoTagRule> rules = new();
+
+    /// <summary>True while the rule editor popup is open.</summary>
+    bool showRuleModal = false;
+
+    /// <summary>The rule being made or edited. It is only saved when the user clicks Save.</summary>
+    AutoTagRule draft = new();
+
+    /// <summary>Error text shown in the rule editor, or empty.</summary>
+    string ruleError = "";
+
+    /// <summary>Text typed into the rule editor's tag search box.</summary>
+    string ruleTagSearch = "";
+
+    /// <summary>
+    /// Gives every game the auto tags it qualifies for. Called after a library loads, after a rule
+    /// or a hand-made tag changes, and as Steam tags and achievements arrive in the background.
+    /// </summary>
+    void ApplyRules()
+    {
+        foreach (var g in games)
+        {
+            g.AutoTags = rules.Count == 0
+                ? new List<string>()
+                : rules.Where(r => r.Matches(g)).Select(r => r.Name).ToList();
+        }
+    }
+
+    /// <summary>How many games a rule currently matches.</summary>
+    int RuleCount(AutoTagRule r) => games.Count(g => r.Matches(g));
+
+    /// <summary>Tags a rule can use: Steam tags and hand-made tags, narrowed by the search box, most common first.</summary>
+    IEnumerable<(string Tag, int Count)> RuleTagChoices =>
+        games.SelectMany(g => g.Tags.Concat(g.CustomTags))
+            .GroupBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .Select(grp => (Tag: grp.Key, Count: grp.Count()))
+            .Where(c => !draft.Tags.Contains(c.Tag, StringComparer.OrdinalIgnoreCase)
+                     && (ruleTagSearch == "" || c.Tag.Contains(ruleTagSearch, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(c => c.Count)
+            .ThenBy(c => c.Tag)
+            .Take(40);
+
+    /// <summary>A live count of how many games the draft would tag, shown next to Save.</summary>
+    string MatchPreview
+    {
+        get
+        {
+            if (draft.Tags.Count == 0 && !draft.UseHours && !draft.UseAchievements) return "";
+            return $"Matches {games.Count(g => draft.Matches(g))} games right now";
+        }
+    }
+
+    /// <summary>Opens the editor with a blank rule.</summary>
+    void NewRule()
+    {
+        if (!CanEditStatus) return;
+        draft = new AutoTagRule { MinHours = 0, MinPercent = 0, MaxPercent = 100 };
+        ruleError = "";
+        ruleTagSearch = "";
+        showRuleModal = true;
+    }
+
+    /// <summary>Opens the editor on a copy of an existing rule.</summary>
+    void EditRule(AutoTagRule rule)
+    {
+        if (!CanEditStatus) return;
+        draft = rule.Clone();
+        ruleError = "";
+        ruleTagSearch = "";
+        showRuleModal = true;
+    }
+
+    /// <summary>Closes the editor without saving.</summary>
+    void CloseRuleModal() => showRuleModal = false;
+
+    /// <summary>Adds a tag to the draft rule, or removes it if it is already there.</summary>
+    void ToggleDraftTag(string tag)
+    {
+        if (draft.Tags.RemoveAll(t => t.Equals(tag, StringComparison.OrdinalIgnoreCase)) == 0)
+            draft.Tags.Add(tag);
+    }
+
+    /// <summary>Checks the draft, saves it, and tags the library with it.</summary>
+    void SaveRule()
+    {
+        if (!CanEditStatus) return;
+
+        draft.Name = CustomTagService.Clean(draft.Name);
+        if (draft.Name == "") { ruleError = "Give the tag a name."; return; }
+        if (rules.Any(r => r.Id != draft.Id && r.Name.Equals(draft.Name, StringComparison.OrdinalIgnoreCase)))
+        { ruleError = "You already have an auto tag with that name."; return; }
+        if (draft.Tags.Count == 0 && !draft.UseHours && !draft.UseAchievements)
+        { ruleError = "Pick at least one check: tags, hours played, or achievements."; return; }
+        if (draft.UseHours && draft.MinHours > draft.MaxHours)
+        { ruleError = "The hours range is backwards: From is bigger than to."; return; }
+        if (draft.UseAchievements && draft.MinPercent > draft.MaxPercent)
+        { ruleError = "The percentage range is backwards: From is bigger than to."; return; }
+
+        // If the rule was renamed, the old name can no longer be a selected filter
+        var old = rules.FirstOrDefault(r => r.Id == draft.Id);
+        if (old is not null) selectedTags.Remove(old.Name);
+
+        MyTags.SaveRule(steamId, draft);
+        rules = MyTags.GetRules(steamId);
+        ApplyRules();
+        showRuleModal = false;
+    }
+
+    /// <summary>Deletes a rule, so the tag disappears from every game.</summary>
+    void DeleteRule(AutoTagRule rule)
+    {
+        if (!CanEditStatus) return;
+
+        MyTags.DeleteRule(steamId, rule.Id);
+        rules = MyTags.GetRules(steamId);
+        selectedTags.Remove(rule.Name);
+        ApplyRules();
+    }
+
     #endregion
 
     #region Details panel
@@ -349,7 +1401,10 @@
     /// <summary>Opens the panel for a game and loads achievements, tags, and requirements once.</summary>
     async Task Select(OwnedGame g)
     {
+        if (shuffling) return;   // cards can't be opened mid-animation
+
         selected = g;
+        showTagModal = false;
         requirements = requirementsByApp.GetValueOrDefault(g.AppId);
         if (loadedIds.Contains(g.AppId)) return;
 
@@ -367,7 +1422,7 @@
         }
         catch { /* no achievements */ }
 
-        try { g.Tags = await SteamSpy.GetTopTagsAsync(g.AppId); }
+        try { g.Tags = await SteamSpy.GetTopTagsAsync(g.AppId); SteamSpy.Flush(); }
         catch { /* leave tags empty */ }
 
         requirementsError = "";
@@ -384,6 +1439,7 @@
         if (selected?.AppId == g.AppId)
             requirements = requirementsByApp[g.AppId];
 
+        ApplyRules();   // new tags or achievements might change which auto tags apply
         loadingDetails = false;
     }
 

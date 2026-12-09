@@ -22,17 +22,18 @@
 
 
 
+
 @if (menuOpen)
 {
 
     <div class="menu-backdrop" @onclick="CloseMenu"></div>
     <div class="nav-scrollable">
         <nav class="nav flex-column">
-            <div class="nav-item px-3">
+            @* <div class="nav-item px-3">
                 <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseMenu">
                     <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
                 </NavLink>
-            </div>
+            </div> *@
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="library" @onclick="CloseMenu">
                     <span class="bi bi-collection-nav-menu" aria-hidden="true"></span> Library
@@ -66,4 +67,7 @@
         menuOpen = false;
     }
 }
+=======
+
+>>>>>>> c17a06e3a872fe4cc12b921e160264eb0cb3dd17
 

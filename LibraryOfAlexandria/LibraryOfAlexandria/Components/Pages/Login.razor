@@ -1,26 +1,43 @@
-﻿@using LibraryOfAlexandria.Services;
-@using System.Security.Claims;
-@using Microsoft.AspNetCore.Authentication;
-@using Microsoft.AspNetCore.Authentication.Cookies;
-@inject NavigationManager NavManager;
-@inject UserService UserService;
+﻿@using LibraryOfAlexandria.Services
+@using LibraryOfAlexandria.Models
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject NavigationManager NavManager
+@inject UserService UserService
 
 @page "/login"
-@using LibraryOfAlexandria.Models
 
 <PageTitle>Login</PageTitle>
 
 
-<EditForm Model="user" FormName="LoginForm" OnSubmit="LoginSubmit">
-    <label for="user-name">Username: </label>
-    <InputText id="user-name" @bind-Value="user.UserName" />
+<div class="library-page  " style="justify-content: center;" >
+    <h2>Login</h2>
     <br />
-    <label for="password">Password: </label>
-    <InputText id="password" @bind-Value="user.PasswordHash" type="password" />
-    <input type="submit" value="Login" />
-</EditForm>
+    <p class="library-layout">Fill out the following fields </p>
+    <EditForm Model="user" FormName="LoginForm" OnValidSubmit="LoginSubmit">
+        <DataAnnotationsValidator />
+        <label for="user-name">Username: </label>
+        <InputText id="user-name" @bind-Value="user.UserName" />
+        <br />
+        <label for="password">Password: </label>
+        <InputText id="password" @bind-Value="user.PasswordHash" type="password" />
+        <br />
+        <input type="submit" value="Login" />
+        <ValidationSummary />
+    </EditForm>
+    <p>@message</p>
+    <p>or</p>
+    <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
+
+
+
+</div>
 
 @code {
+    string message = "";
+    string steamInput = "";
+
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
     [SupplyParameterFromForm]
@@ -32,7 +49,7 @@
 
         if (userLogingIn == null)
         {
-            Console.WriteLine("User does not exist");
+            message = "Incorrect username or password";
             return;
         }
         else
@@ -47,4 +64,4 @@
             NavManager.NavigateTo("/library");
         }
     }
-} @* Add a way to save the steam id and test *@
+}
