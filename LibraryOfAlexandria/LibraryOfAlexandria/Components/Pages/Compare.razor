@@ -1,0 +1,422 @@
+﻿@page "/compare"
+@rendermode InteractiveServer
+@using LibraryOfAlexandria.Models
+@using LibraryOfAlexandria.Services
+@inject SteamService Steam
+@inject SteamSpyService SteamSpy
+@inject AuthenticationStateProvider Auth
+
+<PageTitle>Compare libraries</PageTitle>
+
+<div class="library-page compare-page @(dark ? "dark" : "")">
+
+    @* ===== Header ===== *@
+    <header class="page-header">
+        <h1>Compare libraries</h1>
+        <div class="header-actions">
+            <a class="btn-link-pill" href="/library" data-enhance-nav="false">Back to library</a>
+            <a class="btn-link-pill" href="/wishlist" data-enhance-nav="false">Wishlist</a>
+            <button class="pill" @onclick="ToggleTheme">@(dark ? "Light mode" : "Dark mode")</button>
+        </div>
+    </header>
+
+    @* ===== Who to compare ===== *@
+    <div class="compare-inputs">
+        <label>
+            You
+            <input @bind="meInput" placeholder="SteamID, custom name, or profile link" />
+        </label>
+        <label>
+            Them
+            <input @bind="themInput" @onkeydown="InputKey" placeholder="Their profile link, custom name, or SteamID" />
+        </label>
+        <button class="pill primary" @onclick="Run" disabled="@loading">Compare</button>
+    </div>
+    <small class="muted">
+        Your friend doesn't need an account here. Paste the link to their Steam profile, their custom URL name,
+        or their 17-digit ID. Their Steam privacy for game details must be set to Public.
+    </small>
+
+    @* Searching people who signed up here is added once the user database is connected *@
+    @if (UserSearchEnabled)
+    {
+        <div class="compare-users">
+            <input @bind="userQuery" @bind:event="oninput" placeholder="Or search people who signed up here..." />
+            @foreach (var u in userResults)
+            {
+                <button class="chip" @onclick="() => PickUser(u)">@u.Name</button>
+            }
+        </div>
+    }
+
+    @if (loading)
+    {
+        <div class="spinner"></div>
+    }
+    <p class="muted">@message</p>
+
+    @if (compared)
+    {
+        @* ===== Summary ===== *@
+        <div class="compare-summary">
+            <div class="compare-stat"><strong>@meGames.Count</strong><span>@meName owns</span></div>
+            <div class="compare-stat"><strong>@themGames.Count</strong><span>@themName owns</span></div>
+            <div class="compare-stat accent"><strong>@shared.Count</strong><span>owned by both</span></div>
+            <div class="compare-stat"><strong>@onlyMe.Count</strong><span>only @meName</span></div>
+            <div class="compare-stat"><strong>@onlyThem.Count</strong><span>only @themName</span></div>
+            <div class="compare-stat"><strong>@(Overlap)%</strong><span>of the smaller library is shared</span></div>
+        </div>
+
+        @* ===== Tabs ===== *@
+        <div class="compare-tabs">
+            <button class="pill @(tab == "shared" ? "primary" : "")" @onclick='() => SetTab("shared")'>Both own (@shared.Count)</button>
+            <button class="pill @(tab == "together" ? "primary" : "")" @onclick='() => SetTab("together")'>Play together</button>
+            <button class="pill @(tab == "me" ? "primary" : "")" @onclick='() => SetTab("me")'>Only @meName (@onlyMe.Count)</button>
+            <button class="pill @(tab == "them" ? "primary" : "")" @onclick='() => SetTab("them")'>Only @themName (@onlyThem.Count)</button>
+            <input class="grow" @bind="filter" @bind:event="oninput" placeholder="Filter by name..." />
+        </div>
+
+        @if (tab == "together")
+        {
+            <small class="muted">
+                Games you both own that Steam tags as co-op, multiplayer or PvP.
+                @if (loadingTogether)
+                {
+                    <span> Loading tags...</span>
+                }
+                else if (noTagData > 0)
+                {
+                    <span> @noTagData games had no tag data, so they aren't listed.</span>
+                }
+            </small>
+        }
+
+        @* ===== Rows ===== *@
+        @if (tab == "shared" || tab == "together")
+        {
+            @foreach (var (mine, theirs) in SharedRows.Take(shown))
+            {
+                <div class="cmp-row">
+                    <img src="@mine.HeaderUrl" alt="" loading="lazy" />
+                    <a class="cmp-name" href="@mine.StoreUrl" target="_blank" rel="noopener">@mine.Name</a>
+                    <div class="cmp-bars">
+                        <div class="cmp-bar-line">
+                            <span class="cmp-who">@meName</span>
+                            <span class="cmp-bar"><span class="cmp-fill me" style="width:@(BarWidth(mine.PlaytimeMinutes))%"></span></span>
+                            <span class="cmp-hours">@FormatHours(mine.PlaytimeMinutes)</span>
+                        </div>
+                        <div class="cmp-bar-line">
+                            <span class="cmp-who">@themName</span>
+                            <span class="cmp-bar"><span class="cmp-fill them" style="width:@(BarWidth(theirs.PlaytimeMinutes))%"></span></span>
+                            <span class="cmp-hours">@FormatHours(theirs.PlaytimeMinutes)</span>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (!SharedRows.Any() && !loadingTogether)
+            {
+                <p class="muted">@(tab == "together" ? "No shared multiplayer games found." : "No games match.")</p>
+            }
+            @if (SharedRows.Count() > shown)
+            {
+                <button class="pill" @onclick="() => shown += 100">Show more</button>
+            }
+        }
+        else
+        {
+            @foreach (var g in SoloRows.Take(shown))
+            {
+                <div class="cmp-row">
+                    <img src="@g.HeaderUrl" alt="" loading="lazy" />
+                    <a class="cmp-name" href="@g.StoreUrl" target="_blank" rel="noopener">@g.Name</a>
+                    <span class="cmp-hours">@FormatHours(g.PlaytimeMinutes)</span>
+                </div>
+            }
+            @if (!SoloRows.Any())
+            {
+                <p class="muted">No games match.</p>
+            }
+            @if (SoloRows.Count() > shown)
+            {
+                <button class="pill" @onclick="() => shown += 100">Show more</button>
+            }
+        }
+    }
+</div>
+
+@code {
+    #region Query string
+
+    /// <summary>Optional ?them=... in the address. Fills the "Them" box and starts comparing if you're logged in.</summary>
+    [SupplyParameterFromQuery(Name = "them")]
+    public string? Them { get; set; }
+
+    #endregion
+
+    #region State
+
+    /// <summary>True for the dark theme.</summary>
+    bool dark = true;
+
+    /// <summary>The "You" box.</summary>
+    string meInput = "";
+
+    /// <summary>The "Them" box.</summary>
+    string themInput = "";
+
+    /// <summary>True while libraries are being fetched.</summary>
+    bool loading = false;
+
+    /// <summary>A status or error line.</summary>
+    string message = "";
+
+    /// <summary>True once a comparison has finished and the results can show.</summary>
+    bool compared = false;
+
+    /// <summary>Display names used in the results.</summary>
+    string meName = "You", themName = "Them";
+
+    /// <summary>Everything each person owns.</summary>
+    List<OwnedGame> meGames = new(), themGames = new();
+
+    /// <summary>Games both own: your copy and their copy, most played together first.</summary>
+    List<(OwnedGame Me, OwnedGame Them)> shared = new();
+
+    /// <summary>Games only one of them owns.</summary>
+    List<OwnedGame> onlyMe = new(), onlyThem = new();
+
+    /// <summary>Which tab is open: shared, together, me or them.</summary>
+    string tab = "shared";
+
+    /// <summary>The name filter.</summary>
+    string filter = "";
+
+    /// <summary>How many rows to draw. "Show more" adds 100.</summary>
+    int shown = 100;
+
+    /// <summary>SteamID64 of the logged-in user, or null.</summary>
+    string? loggedInId;
+
+    #endregion
+
+    #region Setup
+
+    /// <summary>Fills in the logged-in user and, if the address has ?them=, compares straight away.</summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await Auth.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated == true)
+        {
+            loggedInId = state.User
+                .FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?.Split('/').Last();
+            if (loggedInId is not null) meInput = loggedInId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(Them))
+        {
+            themInput = Them;
+            if (!string.IsNullOrWhiteSpace(meInput)) await Run();
+        }
+    }
+
+    /// <summary>Switches between light and dark theme.</summary>
+    void ToggleTheme() => dark = !dark;
+
+    /// <summary>Compares when Enter is pressed in the Them box.</summary>
+    async Task InputKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await Run();
+    }
+
+    #endregion
+
+    #region Searching our users (waiting on the user database)
+
+    /// <summary>A person who signed up on this site.</summary>
+    record SiteUser(string Name, string SteamId);
+
+    /// <summary>
+    /// False until the user search is connected to the team's UserService.
+    /// When it is, set this to true and fill in <see cref="userResults"/> from the database.
+    /// </summary>
+    bool UserSearchEnabled => false;
+
+    /// <summary>Text in the user search box.</summary>
+    string userQuery = "";
+
+    /// <summary>People found by the search.</summary>
+    List<SiteUser> userResults = new();
+
+    /// <summary>Fills the Them box with a picked user and compares.</summary>
+    async Task PickUser(SiteUser user)
+    {
+        themInput = user.SteamId;
+        await Run();
+    }
+
+    #endregion
+
+    #region Comparing
+
+    /// <summary>Looks both people up, downloads their libraries and builds the comparison.</summary>
+    async Task Run()
+    {
+        compared = false;
+        message = "";
+
+        if (string.IsNullOrWhiteSpace(meInput) || string.IsNullOrWhiteSpace(themInput))
+        {
+            message = "Fill in both boxes. If you're logged in, the first one fills itself.";
+            return;
+        }
+
+        loading = true;
+        StateHasChanged();
+
+        try
+        {
+            var meId = await Steam.ResolveSteamIdAsync(meInput);
+            var themId = await Steam.ResolveSteamIdAsync(themInput);
+            if (meId is null) { message = "Couldn't find you on Steam. Check the first box."; return; }
+            if (themId is null) { message = "Couldn't find them on Steam. Check the link, name or ID."; return; }
+            if (meId == themId) { message = "That's the same account twice."; return; }
+
+            var meTask = Steam.GetOwnedGamesAsync(meId);
+            var themTask = Steam.GetOwnedGamesAsync(themId);
+            var meNameTask = Steam.GetDisplayNameAsync(meId);
+            var themNameTask = Steam.GetDisplayNameAsync(themId);
+            await Task.WhenAll(meTask, themTask, meNameTask, themNameTask);
+
+            meGames = meTask.Result;
+            themGames = themTask.Result;
+            meName = meNameTask.Result ?? "You";
+            themName = themNameTask.Result ?? "Them";
+            if (meName == themName) themName += " (them)";
+
+            if (meGames.Count == 0) { message = "Your game list came back empty. Your Steam game details privacy needs to be Public."; return; }
+            if (themGames.Count == 0) { message = "Their game list came back empty. Their Steam game details privacy needs to be Public."; return; }
+
+            var theirsById = themGames.GroupBy(g => g.AppId).ToDictionary(g => g.Key, g => g.First());
+            var mineById = meGames.GroupBy(g => g.AppId).ToDictionary(g => g.Key, g => g.First());
+
+            shared = meGames
+                .Where(g => theirsById.ContainsKey(g.AppId))
+                .Select(g => (Me: g, Them: theirsById[g.AppId]))
+                .OrderByDescending(p => p.Me.PlaytimeMinutes + p.Them.PlaytimeMinutes)
+                .ToList();
+            onlyMe = meGames.Where(g => !theirsById.ContainsKey(g.AppId)).OrderBy(g => g.Name).ToList();
+            onlyThem = themGames.Where(g => !mineById.ContainsKey(g.AppId)).OrderBy(g => g.Name).ToList();
+
+            tab = "shared";
+            filter = "";
+            shown = 100;
+            togetherLoaded = false;
+            compared = true;
+        }
+        catch (Exception ex)
+        {
+            message = "Something went wrong: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    /// <summary>The percentage of the smaller library that both own.</summary>
+    int Overlap => Math.Min(meGames.Count, themGames.Count) == 0
+        ? 0
+        : (int)Math.Round(100.0 * shared.Count / Math.Min(meGames.Count, themGames.Count));
+
+    #endregion
+
+    #region Tabs and rows
+
+    /// <summary>Opens a tab. "Play together" loads tags the first time.</summary>
+    async Task SetTab(string name)
+    {
+        tab = name;
+        shown = 100;
+        if (name == "together") await LoadTogetherAsync();
+    }
+
+    /// <summary>Games both own, narrowed by the tab and the name filter.</summary>
+    IEnumerable<(OwnedGame Me, OwnedGame Them)> SharedRows =>
+        shared
+            .Where(p => filter == "" || p.Me.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
+            .Where(p => tab != "together" || togetherIds.Contains(p.Me.AppId));
+
+    /// <summary>The games on the "only one of us" tabs, narrowed by the name filter.</summary>
+    IEnumerable<OwnedGame> SoloRows =>
+        (tab == "me" ? onlyMe : onlyThem)
+            .Where(g => filter == "" || g.Name.Contains(filter, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The longest playtime among shared games, so the bars share one scale.</summary>
+    int MaxMinutes => shared.Count == 0 ? 1 : Math.Max(1, shared.Max(p => Math.Max(p.Me.PlaytimeMinutes, p.Them.PlaytimeMinutes)));
+
+    /// <summary>Bar length as a percentage, with a small minimum so a played game never looks empty.</summary>
+    int BarWidth(int minutes) => minutes <= 0 ? 0 : Math.Max(3, (int)(100.0 * minutes / MaxMinutes));
+
+    /// <summary>Formats minutes as "12.5 h" or "Never played".</summary>
+    static string FormatHours(int minutes) =>
+        minutes <= 0 ? "Never played" : $"{minutes / 60.0:0.#} h";
+
+    #endregion
+
+    #region Play together
+
+    /// <summary>True once tags for the shared games have been loaded.</summary>
+    bool togetherLoaded = false;
+
+    /// <summary>True while those tags are loading.</summary>
+    bool loadingTogether = false;
+
+    /// <summary>Shared games that have a co-op, multiplayer or PvP tag.</summary>
+    HashSet<int> togetherIds = new();
+
+    /// <summary>Shared games Steam returned no tags for.</summary>
+    int noTagData = 0;
+
+    /// <summary>Loads tags for every shared game from Steam's store and keeps the multiplayer ones.</summary>
+    async Task LoadTogetherAsync()
+    {
+        if (togetherLoaded || loadingTogether) return;
+        loadingTogether = true;
+        StateHasChanged();
+
+        try
+        {
+            await SteamSpy.PreloadFromStoreAsync(shared.Select(p => p.Me.AppId), null, CancellationToken.None);
+
+            togetherIds = new HashSet<int>();
+            noTagData = 0;
+            foreach (var (mine, _) in shared)
+            {
+                var tags = SteamSpy.GetCached(mine.AppId);
+                if (tags is null) { noTagData++; continue; }
+                if (tags.Any(IsMultiplayerTag)) togetherIds.Add(mine.AppId);
+            }
+            togetherLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            message = "Couldn't load tags: " + ex.Message;
+        }
+        finally
+        {
+            loadingTogether = false;
+        }
+    }
+
+    /// <summary>True for tags that mean you can play the game with other people.</summary>
+    static bool IsMultiplayerTag(string tag) =>
+        tag.Contains("co-op", StringComparison.OrdinalIgnoreCase)
+        || tag.Contains("multiplayer", StringComparison.OrdinalIgnoreCase)
+        || tag.Contains("multi-player", StringComparison.OrdinalIgnoreCase)
+        || tag.Contains("pvp", StringComparison.OrdinalIgnoreCase)
+        || tag.Contains("split screen", StringComparison.OrdinalIgnoreCase);
+
+    #endregion
+
+}

@@ -38,5 +38,12 @@ public class CompletionService
     public void Clear(string steamId, int appId) =>
         _manual.TryRemove(Key(steamId, appId), out _);
 
+    /// <summary>Removes every status one user has saved. Used when the user deletes their account.</summary>
+    public void ClearAll(string steamId)
+    {
+        var prefix = steamId + ":";
+        foreach (var key in _manual.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+            _manual.TryRemove(key, out _);
+    }
     #endregion
 }

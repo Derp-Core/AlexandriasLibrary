@@ -27,6 +27,10 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Neumont/Web-Based Software Projects/AlexandriasLibrary/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/Compare.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb21wYXJlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Neumont/Web-Based Software Projects/AlexandriasLibrary/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/Error.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
@@ -51,8 +55,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZWdpc3Rlci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Neumont/Web-Based Software Projects/AlexandriasLibrary/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Pages/Wishlist.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xXaXNobGlzdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Neumont/Web-Based Software Projects/AlexandriasLibrary/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/Routes.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Neumont/Web-Based Software Projects/AlexandriasLibrary/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/SaleBelll.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTYWxlQmVsbGwucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Neumont/Web-Based Software Projects/AlexandriasLibrary/AlexandriasLibrary/LibraryOfAlexandria/LibraryOfAlexandria/Components/_Imports.razor]

@@ -7,11 +7,11 @@
 @inject SteamSpyService SteamSpy
 @inject SteamStoreService Store
 @inject CompletionService Completion
+@inject UserService Users
 @inject CustomTagService MyTags
 @inject ArchipelagoService Archipelago
 @inject AuthenticationStateProvider Auth
 @inject IJSRuntime JS
-@attribute [Authorize]
 
 <PageTitle>Library</PageTitle>
 
@@ -21,20 +21,27 @@
     <header class="page-header">
         <h1>Alexandria's Library</h1>
         <div class="header-actions">
-            @if (loggedInId != null)
+            @if (loggedInId is null)
+            {
+                <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
+            }
+            else
             {
                 <span class="muted">Logged in as @(loggedInUser ?? loggedInId)</span>
                 <a class="btn-link-pill" href="/steam/logout" data-enhance-nav="false">Log out</a>
+                <button class="pill danger" @onclick="OpenDeleteModal">Delete account</button>
             }
+            <a class="btn-link-pill" href="/compare" data-enhance-nav="false">Compare</a>
+            <a class="btn-link-pill" href="/wishlist" data-enhance-nav="false">Wishlist</a>
+            <SaleBell SteamId="@loggedInId" />
             <button class="pill" @onclick="ToggleTheme">@(dark ? "Light mode" : "Dark mode")</button>
         </div>
     </header>
 
     @* ===== Toolbar: lookup, search, sort, view ===== *@
     <div class="toolbar">
-        @* !!!!Commented out because this is taken care of in login page!!!! *@
-        @* <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
-        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button> *@
+        <input class="grow" @bind="input" placeholder="SteamID, custom name, or profile link" />
+        <button class="pill primary" @onclick="Load" disabled="@loadingLibrary">Load</button>
         <input class="grow" @bind="search" @bind:event="oninput" placeholder="Search your games..." />
         <select @bind="sortBy" disabled="@shuffling">
             <option value="name">Name (A-Z)</option>
@@ -95,9 +102,7 @@
                 <small class="muted">Loading achievements: @achievementsDone / @games.Count (automatic statuses update as they arrive)</small>
             }
 
-            @{
-                var customNames = CustomTagNames;
-            }
+            @{ var customNames = CustomTagNames; }
             <div class="chips">
                 @foreach (var (tag, count) in ChipTags)
                 {
@@ -216,14 +221,15 @@
                             </div>
 
                             @* Archipelago logo in the corner: color = supported, ? = maybe, grey = not supported *@
-                            <span class="ap-mark ap-@(g.ArchipelagoStatus)" title="@ApTitle(g)">
+                            <a class="ap-mark ap-@(g.ArchipelagoStatus)" href="@ApUrl(g)" target="_blank" rel="noopener"
+                               title="@ApTitle(g)" @onclick="() => { }" @onclick:stopPropagation="true">
                                 <span class="ap-fallback">AP</span>
                                 <img src="images/archipelago.png" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" />
                                 @if (g.ArchipelagoStatus == ArchipelagoService.Maybe)
                                 {
                                     <span class="ap-q">?</span>
                                 }
-                            </span>
+                            </a>
                         </div>
 
                         @* Back: just the Steam logo *@
@@ -277,14 +283,15 @@
 
                 <h5>Archipelago</h5>
                 <p>
-                    <span class="ap-mark inline ap-@(selected.ArchipelagoStatus)">
+                    <a class="ap-mark inline ap-@(selected.ArchipelagoStatus)" href="@ApUrl(selected)" target="_blank" rel="noopener"
+                       title="@ApTitle(selected)">
                         <span class="ap-fallback">AP</span>
                         <img src="images/archipelago.png" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" />
                         @if (selected.ArchipelagoStatus == ArchipelagoService.Maybe)
                         {
                             <span class="ap-q">?</span>
                         }
-                    </span>
+                    </a>
                     @if (selected.ArchipelagoStatus == ArchipelagoService.Supported)
                     {
                         <strong>Supported</strong>
@@ -440,16 +447,14 @@
 
                 @if (tagMode == "new")
                 {
-                    <label class="modal-label">
-                        Name or descriptor
+                    <label class="modal-label">Name or descriptor
                         <input maxlength="@CustomTagService.MaxLength" placeholder="For example: Backlog, Play with Sam"
                                @bind="newTag" @bind:event="oninput" @onkeydown="NewTagKey" />
                     </label>
                 }
                 else
                 {
-                    <label class="modal-label">
-                        Search the tags you've made
+                    <label class="modal-label">Search the tags you've made
                         <input placeholder="Search..." @bind="existingSearch" @bind:event="oninput" />
                     </label>
                     <div class="modal-list">
@@ -482,6 +487,62 @@
         </div>
     }
 
+    @* ===== Popup: delete the logged-in user's account ===== *@
+    @if (showDeleteModal)
+    {
+        <div class="modal-backdrop" @onclick="CloseDeleteModal">
+            <div class="modal-card" @onclick="() => { }" @onclick:stopPropagation="true">
+                @if (!deleteDone)
+                {
+                    <h3>Delete your account?</h3>
+                    <p>This permanently removes:</p>
+                    <ul class="delete-list">
+                        <li>your account on this site</li>
+                        <li>your custom tags and auto tag rules</li>
+                        <li>your saved completion statuses</li>
+                    </ul>
+                    <p class="muted">Your Steam account and your Steam library are not touched. This can't be undone.</p>
+
+                    <label class="modal-label">Type DELETE to confirm
+                        <input @bind="deleteConfirm" @bind:event="oninput" placeholder="DELETE" />
+                    </label>
+
+                    @if (deleteError != "")
+                    {
+                        <p class="modal-error">@deleteError</p>
+                    }
+
+                    <div class="modal-actions">
+                        <button class="pill" @onclick="CloseDeleteModal" disabled="@deleting">Cancel</button>
+                        <button class="pill danger" @onclick="DeleteAccount" disabled="@(!DeleteConfirmed || deleting)">
+                            @(deleting ? "Deleting..." : "Delete my account")
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <h3>@(deletedRecord ? "Account deleted" : "Data removed")</h3>
+                    <p>
+                        @if (deletedRecord)
+                        {
+                            <span>Your account was deleted, along with your tags, auto tag rules and saved statuses.</span>
+                        }
+                        else
+                        {
+                            <span>
+                                No account on this site matched your login, so only your tags, auto tag rules and saved
+                                statuses were removed.
+                            </span>
+                        }
+                    </p>
+                    <div class="modal-actions">
+                        <a class="btn-link-pill" href="/steam/logout" data-enhance-nav="false">Log out</a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
     @* ===== Popup: make or edit an auto tag rule ===== *@
     @if (showRuleModal)
     {
@@ -489,8 +550,7 @@
             <div class="modal-card wide" @onclick="() => { }" @onclick:stopPropagation="true">
                 <h3>@(rules.Any(r => r.Id == draft.Id) ? "Edit auto tag" : "New auto tag")</h3>
 
-                <label class="modal-label">
-                    Tag name
+                <label class="modal-label">Tag name
                     <input maxlength="@CustomTagService.MaxLength" placeholder="For example: any-Multiplayer"
                            @bind="draft.Name" @bind:event="oninput" />
                 </label>
@@ -510,8 +570,7 @@
                 </div>
                 @if (draft.Tags.Count > 1)
                 {
-                    <label class="modal-label inline">
-                        A game needs
+                    <label class="modal-label inline">A game needs
                         <select @bind="draft.MatchAll">
                             <option value="@false">any one of these tags</option>
                             <option value="@true">all of these tags</option>
@@ -1127,15 +1186,128 @@
 
     #endregion
 
+    #region Delete account
+
+    /// <summary>True while the delete popup is open.</summary>
+    bool showDeleteModal = false;
+
+    /// <summary>What the user typed to confirm. Must be DELETE.</summary>
+    string deleteConfirm = "";
+
+    /// <summary>True while the deletion is running.</summary>
+    bool deleting = false;
+
+    /// <summary>True once the deletion has finished.</summary>
+    bool deleteDone = false;
+
+    /// <summary>True if an account record was found and deleted (false if only local data was removed).</summary>
+    bool deletedRecord = false;
+
+    /// <summary>Error text shown in the popup, or empty.</summary>
+    string deleteError = "";
+
+    /// <summary>The delete button only works once the user has typed DELETE.</summary>
+    bool DeleteConfirmed => deleteConfirm.Trim() == "DELETE";
+
+    /// <summary>Opens the popup.</summary>
+    void OpenDeleteModal()
+    {
+        if (loggedInId is null) return;
+        deleteConfirm = "";
+        deleteError = "";
+        deleteDone = false;
+        showDeleteModal = true;
+    }
+
+    /// <summary>Closes the popup (not while a deletion is running).</summary>
+    void CloseDeleteModal()
+    {
+        if (!deleting) showDeleteModal = false;
+    }
+
+    /// <summary>
+    /// Finds the database record for whoever is logged in. The login cookie is the only input,
+    /// so nobody can delete someone else's account.
+    /// </summary>
+    async Task<User?> FindMyAccountAsync()
+    {
+        if (string.IsNullOrWhiteSpace(loggedInId)) return null;
+
+        // A database ID is 24 hex characters; otherwise the login holds a SteamID64
+        if (loggedInId.Length == 24 && loggedInId.All(Uri.IsHexDigit))
+            return await Users.FindByIdAsync(loggedInId);
+
+        return await Users.FindBySteamIdAsync(loggedInId);
+    }
+
+    /// <summary>
+    /// Deletes the logged-in user's account record, then their tags, auto tag rules and saved statuses.
+    /// If the database can't be reached, nothing is deleted.
+    /// </summary>
+    async Task DeleteAccount()
+    {
+        if (loggedInId is null || !DeleteConfirmed || deleting) return;
+
+        deleting = true;
+        deleteError = "";
+        StateHasChanged();
+
+        try
+        {
+            var account = await FindMyAccountAsync();
+            if (account is not null) await Users.DeleteUserAsync(account);
+
+            // Clear what this site saved for every ID this user is known by
+            var ids = new[] { loggedInId, account?.SteamId }
+                .Where(i => !string.IsNullOrWhiteSpace(i))
+                .Distinct()
+                .ToList();
+            foreach (var id in ids)
+            {
+                MyTags.DeleteAll(id!);
+                Completion.ClearAll(id!);
+            }
+
+            // Empty the page so nothing stale is left on screen
+            tagCts?.Cancel();
+            games = new();
+            selected = null;
+            rules = new();
+            selectedTags.Clear();
+
+            deletedRecord = account is not null;
+            deleteDone = true;
+        }
+        catch
+        {
+            deleteError = "Couldn't reach the database, so nothing was deleted. Try again in a minute.";
+        }
+        finally
+        {
+            deleting = false;
+        }
+    }
+
+    #endregion
+
     #region Archipelago
 
     /// <summary>The hover text for a game's Archipelago logo.</summary>
     static string ApTitle(OwnedGame g) => g.ArchipelagoStatus switch
     {
-        ArchipelagoService.Supported => "Supported by Archipelago",
-        ArchipelagoService.Maybe => $"Maybe supported: the closest Archipelago game is \"{g.ArchipelagoName}\"",
-        _ => "Not on Archipelago's supported list"
+        ArchipelagoService.Supported => "Supported by Archipelago. Click to open its Archipelago page.",
+        ArchipelagoService.Maybe => $"Maybe supported: the closest Archipelago game is \"{g.ArchipelagoName}\". Click to open its page.",
+        _ => "Not on Archipelago's supported list. Click to see the full list."
     };
+
+    /// <summary>
+    /// Where the Archipelago logo leads: the game's own page on archipelago.gg when there is a
+    /// supported or close match, otherwise the full list of supported games.
+    /// </summary>
+    static string ApUrl(OwnedGame g) =>
+        g.ArchipelagoStatus == ArchipelagoService.None || g.ArchipelagoName is null
+            ? "https://archipelago.gg/games"
+            : $"https://archipelago.gg/games/{Uri.EscapeDataString(g.ArchipelagoName)}/info/en";
 
     #endregion
 
@@ -1468,5 +1640,4 @@
     }
 
     #endregion
-
 }

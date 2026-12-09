@@ -103,8 +103,6 @@ C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexan
 C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
 C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\compressed\fsg2k675bv-{0}-f907zl9bqg-f907zl9bqg.gz
 C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\bin\Debug\net10.0\App_Data\steamspy-tags.json
-C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\bin\Debug\net10.0\App_Data\auto-tag-rules.json
-C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\compressed\hkvl9v5ugw-{0}-1njl4fb8cr-1njl4fb8cr.gz
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\EmbeddedAttribute.cs
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\ValidatableTypeAttribute.cs
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\LibraryOfAlexandria.csproj.AssemblyReference.cache
@@ -211,3 +209,4 @@ C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\Lib
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\LibraryOfAlexandria.genruntimeconfig.cache
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\ref\LibraryOfAlexandria.dll
 C:\Neumont\Web-Based Software Projects\AlexandriasLibrary\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\bin\Debug\net10.0\App_Data\steamspy-tags.json
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\obj\Debug\net10.0\compressed\hkvl9v5ugw-{0}-zb2tfvag6e-zb2tfvag6e.gz
