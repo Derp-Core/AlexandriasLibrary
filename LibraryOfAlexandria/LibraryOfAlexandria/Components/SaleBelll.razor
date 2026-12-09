@@ -1,0 +1,204 @@
+﻿@implements IDisposable
+@using LibraryOfAlexandria.Models
+@using LibraryOfAlexandria.Services
+@inject SteamService Steam
+
+@*
+    A bell for the page header. It reads the logged-in user's Steam wishlist, shows how many games
+    are on sale, and re-checks every ten minutes while the page is open. Clicking a game opens its
+    Steam store page in a new tab. Nothing is shown when nobody is logged in.
+*@
+
+@if (!string.IsNullOrEmpty(SteamId))
+{
+    <div class="sale-bell-wrap">
+        <button class="pill sale-bell" title="Wishlist sales" @onclick="() => open = !open">
+            🔔
+            @if (sales.Count > 0)
+            {
+                <span class="sale-count">@sales.Count</span>
+            }
+        </button>
+
+        @if (open)
+        {
+            <div class="sale-panel">
+                <div class="sale-panel-head">
+                    <strong>Wishlist sales</strong>
+                    <button class="pill" @onclick="RefreshNow" disabled="@checking">@(checking ? "Checking..." : "Check now")</button>
+                </div>
+
+                @if (status != "")
+                {
+                    <p class="muted">@status</p>
+                }
+                else if (sales.Count == 0)
+                {
+                    <p class="muted">Nothing on your wishlist is on sale right now.</p>
+                }
+
+                @foreach (var w in sales.OrderByDescending(s => s.DiscountPercent).Take(12))
+                {
+                    <a class="sale-row" href="@w.StoreUrl" target="_blank" rel="noopener">
+                        <img src="@w.HeaderUrl" alt="" loading="lazy" />
+                        <span class="sale-name">@w.Name</span>
+                        <span class="sale-deal">
+                            <span class="wish-discount">-@(w.DiscountPercent)%</span>
+                            <span>@w.CurrentPrice</span>
+                        </span>
+                    </a>
+                }
+
+                <a class="sale-all" href="/wishlist" data-enhance-nav="false">See the whole wishlist</a>
+            </div>
+        }
+    </div>
+
+    @if (toast && sales.Count > 0)
+    {
+        <div class="sale-toast">
+            <div class="sale-panel-head">
+                <strong>@(sales.Count == 1 ? "1 wishlist game is on sale" : $"{sales.Count} wishlist games are on sale")</strong>
+                <button class="tag-x" title="Dismiss" @onclick="() => toast = false">✕</button>
+            </div>
+            @foreach (var w in sales.OrderByDescending(s => s.DiscountPercent).Take(3))
+            {
+                <a class="sale-row" href="@w.StoreUrl" target="_blank" rel="noopener">
+                    <img src="@w.HeaderUrl" alt="" loading="lazy" />
+                    <span class="sale-name">@w.Name</span>
+                    <span class="sale-deal">
+                        <span class="wish-discount">-@(w.DiscountPercent)%</span>
+                        <span>@w.CurrentPrice</span>
+                    </span>
+                </a>
+            }
+            <a class="sale-all" href="/wishlist" data-enhance-nav="false">
+                @(sales.Count > 3 ? $"+{sales.Count - 3} more, see the wishlist" : "See the wishlist")
+            </a>
+        </div>
+    }
+}
+
+@code {
+    #region Parameters
+
+    /// <summary>The logged-in user's SteamID64, or null when logged out.</summary>
+    [Parameter] public string? SteamId { get; set; }
+
+    #endregion
+
+    #region State
+
+    /// <summary>Wishlist games that are discounted right now.</summary>
+    List<WishlistItem> sales = new();
+
+    /// <summary>True while the drop-down list is open.</summary>
+    bool open = false;
+
+    /// <summary>True while the pop-up in the corner is showing.</summary>
+    bool toast = false;
+
+    /// <summary>True while a check is running.</summary>
+    bool checking = false;
+
+    /// <summary>A problem message, or empty.</summary>
+    string status = "";
+
+    /// <summary>Games the pop-up has already announced, so only new sales pop up again.</summary>
+    readonly HashSet<int> announced = new();
+
+    /// <summary>The Steam ID the loop is currently running for.</summary>
+    string? runningFor;
+
+    /// <summary>Stops the ten-minute loop when the user changes or the page closes.</summary>
+    CancellationTokenSource? cts;
+
+    #endregion
+
+    #region Checking for sales
+
+    /// <summary>Starts (or restarts) the wishlist check when the logged-in user is known or changes.</summary>
+    protected override void OnParametersSet()
+    {
+        if (SteamId == runningFor) return;
+        runningFor = SteamId;
+
+        cts?.Cancel();
+        cts = new CancellationTokenSource();
+        sales = new();
+        announced.Clear();
+        status = "";
+
+        if (!string.IsNullOrEmpty(SteamId))
+            _ = RunAsync(SteamId, cts.Token);
+    }
+
+    /// <summary>Checks once now, then again every ten minutes until cancelled.</summary>
+    async Task RunAsync(string id, CancellationToken ct)
+    {
+        try
+        {
+            await CheckAsync(id, false, ct);
+
+            using var timer = new PeriodicTimer(TimeSpan.FromMinutes(10));
+            while (await timer.WaitForNextTickAsync(ct))
+                await CheckAsync(id, true, ct);
+        }
+        catch (OperationCanceledException) { /* user changed or page closed */ }
+    }
+
+    /// <summary>Reads the wishlist and updates the list of sales and the pop-up.</summary>
+    async Task CheckAsync(string id, bool force, CancellationToken ct)
+    {
+        checking = true;
+        await InvokeAsync(StateHasChanged);
+
+        List<WishlistItem>? list = null;
+        try { list = await Steam.GetWishlistAsync(id, force); }
+        catch { /* shown as a message below */ }
+
+        ct.ThrowIfCancellationRequested();
+
+        checking = false;
+        if (list is null)
+        {
+            status = "Couldn't read your wishlist from Steam. Try again in a minute.";
+        }
+        else
+        {
+            status = "";
+            sales = list.Where(w => w.OnSale).ToList();
+
+            // Pop up only when there is a sale we haven't announced yet
+            if (sales.Any(w => !announced.Contains(w.AppId)))
+            {
+                toast = true;
+                announced.UnionWith(sales.Select(w => w.AppId));
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>The "Check now" button: asks Steam again, ignoring the saved copy.</summary>
+    async Task RefreshNow()
+    {
+        if (string.IsNullOrEmpty(SteamId) || cts is null) return;
+        try { await CheckAsync(SteamId, true, cts.Token); }
+        catch (OperationCanceledException) { }
+    }
+
+    #endregion
+
+    #region Cleanup
+
+    /// <summary>Stops the loop when the component goes away.</summary>
+    public void Dispose()
+    {
+        cts?.Cancel();
+        cts?.Dispose();
+    }
+
+    #endregion
+
+}

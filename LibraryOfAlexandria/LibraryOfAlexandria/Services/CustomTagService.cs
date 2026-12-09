@@ -181,4 +181,23 @@ public class CustomTagService
     }
 
     #endregion
+
+    #region Account deletion
+
+    /// <summary>
+    /// Removes every hand-made tag and every auto tag rule that belongs to one user.
+    /// Used when the user deletes their account.
+    /// </summary>
+    public void DeleteAll(string steamId)
+    {
+        var prefix = steamId + ":";
+        foreach (var key in _tags.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+            _tags.TryRemove(key, out _);
+        _rules.TryRemove(steamId, out _);
+
+        Save();
+        SaveRules();
+    }
+
+    #endregion
 }

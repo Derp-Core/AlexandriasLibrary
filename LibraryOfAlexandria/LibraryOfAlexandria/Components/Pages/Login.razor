@@ -10,29 +10,23 @@
 
 <PageTitle>Login</PageTitle>
 
-
-<div class="library-page  " style="justify-content: center;" >
-    <h2>Login</h2>
+<h2>Login</h2>
+<br />
+<p>Fill out the following fields</p>
+<EditForm Model="user" FormName="LoginForm" OnValidSubmit="LoginSubmit">
+    <DataAnnotationsValidator/>
+    <label for="user-name">Username: </label>
+    <InputText id="user-name" @bind-Value="user.UserName" />
     <br />
-    <p class="library-layout">Fill out the following fields </p>
-    <EditForm Model="user" FormName="LoginForm" OnValidSubmit="LoginSubmit">
-        <DataAnnotationsValidator />
-        <label for="user-name">Username: </label>
-        <InputText id="user-name" @bind-Value="user.UserName" />
-        <br />
-        <label for="password">Password: </label>
-        <InputText id="password" @bind-Value="user.PasswordHash" type="password" />
-        <br />
-        <input type="submit" value="Login" />
-        <ValidationSummary />
-    </EditForm>
-    <p>@message</p>
-    <p>or</p>
-    <a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
-
-
-
-</div>
+    <label for="password">Password: </label>
+    <InputText id="password" @bind-Value="user.PasswordHash" type="password" />
+    <br/>
+    <input type="submit" value="Login" />
+    <ValidationSummary/>
+</EditForm>
+<p>@message</p>
+<p>or</p>
+<a class="btn-link-pill" href="/steam/login" data-enhance-nav="false">Log in with Steam</a>
 
 @code {
     string message = "";

@@ -36,6 +36,14 @@ namespace LibraryOfAlexandria.Services
         {
             await library.FindOneAndDeleteAsync(u => u.Id == user.Id);
         }
+        
+        /// <summary>Finds an account by its database ID, or null if there is none.</summary>
+        public async Task<User?> FindByIdAsync(string id) =>
+            await library.Find(u => u.Id == id).FirstOrDefaultAsync();
+
+        /// <summary>Finds an account by its linked SteamID64, or null if there is none.</summary>
+        public async Task<User?> FindBySteamIdAsync(string steamId) =>
+            await library.Find(u => u.SteamId == steamId).FirstOrDefaultAsync();
 
         // Registration method
         public async Task<bool> RegistrationAsync(User user)
