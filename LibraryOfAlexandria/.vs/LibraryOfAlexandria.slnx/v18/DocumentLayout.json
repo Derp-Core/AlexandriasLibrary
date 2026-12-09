@@ -107,7 +107,7 @@
               "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\Program Files\\dotnet\\sdk\\10.0.302\\Sdks\\Microsoft.NET.Sdk.StaticWebAssets\\targets\\Microsoft.NET.Sdk.StaticWebAssets.targets",
               "ToolTip": "C:\\Program Files\\dotnet\\sdk\\10.0.302\\Sdks\\Microsoft.NET.Sdk.StaticWebAssets\\targets\\Microsoft.NET.Sdk.StaticWebAssets.targets",
               "RelativeToolTip": "..\\..\\..\\..\\..\\Program Files\\dotnet\\sdk\\10.0.302\\Sdks\\Microsoft.NET.Sdk.StaticWebAssets\\targets\\Microsoft.NET.Sdk.StaticWebAssets.targets",
-              "ViewState": "AgIAALICAAAAAAAAAAAYwMUCAAAmAAAAAAAAAA==",
+              "ViewState": "AgIAALICAAAAAAAAAAAYwOECAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
               "WhenOpened": "2026-12-09T17:09:59.453Z",
               "EditorCaption": ""
@@ -122,8 +122,7 @@
               "RelativeToolTip": "LibraryOfAlexandria\\wwwroot\\app.css",
               "ViewState": "AgIAAA0FAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-12-09T17:09:17.309Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-09T17:09:17.309Z"
             },
             {
               "$type": "Document",
@@ -135,8 +134,7 @@
               "RelativeToolTip": "LibraryOfAlexandria\\App_Data\\steamspy-tags.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-12-09T17:09:00.903Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-09T17:09:00.903Z"
             },
             {
               "$type": "Document",
@@ -148,8 +146,7 @@
               "RelativeToolTip": "LibraryOfAlexandria\\Models\\OwnedGame.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAFsAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-09T02:50:50.973Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-09T02:50:50.973Z"
             },
             {
               "$type": "Document",
@@ -233,8 +230,7 @@
               "RelativeToolTip": "LibraryOfAlexandria\\Program.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T19:12:22.127Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-03T19:12:22.127Z"
             }
           ]
         }
