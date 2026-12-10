@@ -73,5 +73,20 @@ namespace LibraryOfAlexandria.Services
                 return user;
             }
         }
+        /// <summary>Case-insensitive username lookup ("test2" finds "Test2"), or null if there is none.</summary>
+        public async Task<User?> FindByUserNameAsync(string userName)
+        {
+            var options = new FindOptions { Collation = new Collation("en", strength: CollationStrength.Secondary) };
+            return await library.Find(u => u.UserName == userName, options).FirstOrDefaultAsync();
+        }
+
+        /// <summary>Usernames that start with the typed text (case-insensitive), at most 8.</summary>
+        public async Task<List<User>> SearchByNameAsync(string prefix)
+        {
+            var filter = Builders<User>.Filter.Regex(
+                u => u.UserName,
+                new MongoDB.Bson.BsonRegularExpression("^" + System.Text.RegularExpressions.Regex.Escape(prefix), "i"));
+            return await library.Find(filter).Limit(8).ToListAsync();
+        }
     }
 }

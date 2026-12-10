@@ -3,12 +3,13 @@
 @using LibraryOfAlexandria.Models
 @using LibraryOfAlexandria.Services
 @inject SteamService Steam
+@inject UserService Users
 @inject SteamSpyService SteamSpy
 @inject AuthenticationStateProvider Auth
 
 <PageTitle>Compare libraries</PageTitle>
 
-<div class="library-page compare-page @(dark ? "dark" : "")">
+<div class="library-page compare-page">
 
     @* ===== Header ===== *@
     <header class="page-header">
@@ -16,32 +17,30 @@
         <div class="header-actions">
             <a class="btn-link-pill" href="/library" data-enhance-nav="false">Back to library</a>
             <a class="btn-link-pill" href="/wishlist" data-enhance-nav="false">Wishlist</a>
-            <button class="pill" @onclick="ToggleTheme">@(dark ? "Light mode" : "Dark mode")</button>
+            <DisplaySettings />
         </div>
     </header>
 
     @* ===== Who to compare ===== *@
     <div class="compare-inputs">
-        <label>
-            You
-            <input @bind="meInput" placeholder="SteamID, custom name, or profile link" />
+        <label>You
+            <input @bind="meInput" placeholder="Site username, SteamID, custom name, or profile link" />
         </label>
-        <label>
-            Them
-            <input @bind="themInput" @onkeydown="InputKey" placeholder="Their profile link, custom name, or SteamID" />
+        <label>Them
+            <input @bind="themInput" @onkeydown="InputKey" placeholder="Site username (like Test2), profile link, or SteamID" />
         </label>
         <button class="pill primary" @onclick="Run" disabled="@loading">Compare</button>
     </div>
     <small class="muted">
-        Your friend doesn't need an account here. Paste the link to their Steam profile, their custom URL name,
-        or their 17-digit ID. Their Steam privacy for game details must be set to Public.
+        Type a username from this site (like Test2), or, if they don't have an account here, paste the link to
+        their Steam profile, their custom URL name, or their 17-digit ID. Their Steam privacy for game details must be set to Public.
     </small>
 
-    @* Searching people who signed up here is added once the user database is connected *@
+    @* Search people who signed up here *@
     @if (UserSearchEnabled)
     {
         <div class="compare-users">
-            <input @bind="userQuery" @bind:event="oninput" placeholder="Or search people who signed up here..." />
+            <input @bind="userQuery" @bind:event="oninput" @bind:after="SearchUsers" placeholder="Or search people who signed up here..." />
             @foreach (var u in userResults)
             {
                 <button class="chip" @onclick="() => PickUser(u)">@u.Name</button>
@@ -155,9 +154,6 @@
 
     #region State
 
-    /// <summary>True for the dark theme.</summary>
-    bool dark = true;
-
     /// <summary>The "You" box.</summary>
     string meInput = "";
 
@@ -220,9 +216,6 @@
         }
     }
 
-    /// <summary>Switches between light and dark theme.</summary>
-    void ToggleTheme() => dark = !dark;
-
     /// <summary>Compares when Enter is pressed in the Them box.</summary>
     async Task InputKey(KeyboardEventArgs e)
     {
@@ -231,16 +224,13 @@
 
     #endregion
 
-    #region Searching our users (waiting on the user database)
+    #region Searching our users
 
     /// <summary>A person who signed up on this site.</summary>
     record SiteUser(string Name, string SteamId);
 
-    /// <summary>
-    /// False until the user search is connected to the team's UserService.
-    /// When it is, set this to true and fill in <see cref="userResults"/> from the database.
-    /// </summary>
-    bool UserSearchEnabled => false;
+    /// <summary>True: the search box is shown.</summary>
+    bool UserSearchEnabled => true;
 
     /// <summary>Text in the user search box.</summary>
     string userQuery = "";
@@ -248,11 +238,59 @@
     /// <summary>People found by the search.</summary>
     List<SiteUser> userResults = new();
 
+    /// <summary>Looks up site users whose username starts with what was typed.</summary>
+    async Task SearchUsers()
+    {
+        userResults = new();
+        if (userQuery.Trim().Length < 2) return;
+        try
+        {
+            var found = await Users.SearchByNameAsync(userQuery.Trim());
+            userResults = found
+                .Where(u => !string.IsNullOrWhiteSpace(u.SteamId))
+                .Select(u => new SiteUser(u.UserName, u.SteamId))
+                .ToList();
+        }
+        catch
+        {
+            message = "Couldn't reach the user database right now.";
+        }
+    }
+
     /// <summary>Fills the Them box with a picked user and compares.</summary>
     async Task PickUser(SiteUser user)
     {
-        themInput = user.SteamId;
+        themInput = user.Name;
         await Run();
+    }
+
+    /// <summary>
+    /// Turns what was typed into a SteamID64. A username saved on this site is tried first (its linked Steam
+    /// account is used); anything else is treated as a Steam link, custom name or ID.
+    /// </summary>
+    /// <returns>The SteamID, or null; <paramref name="problem"/> explains a site user with no Steam account linked.</returns>
+    async Task<(string? SteamId, string? SiteName, string? Problem)> ResolveAsync(string input)
+    {
+        input = input.Trim();
+        bool looksLikeSteam = input.Contains('/') || (input.Length == 17 && input.All(char.IsDigit));
+        if (!looksLikeSteam)
+        {
+            try
+            {
+                var user = await Users.FindByUserNameAsync(input);
+                if (user is not null)
+                {
+                    if (string.IsNullOrWhiteSpace(user.SteamId))
+                        return (null, user.UserName, $"{user.UserName} hasn't linked a Steam account yet, so there is no library to compare.");
+                    return (user.SteamId, user.UserName, null);
+                }
+            }
+            catch
+            {
+                // The user database can't be reached: fall through and try Steam instead.
+            }
+        }
+        return (await Steam.ResolveSteamIdAsync(input), null, null);
     }
 
     #endregion
@@ -276,10 +314,12 @@
 
         try
         {
-            var meId = await Steam.ResolveSteamIdAsync(meInput);
-            var themId = await Steam.ResolveSteamIdAsync(themInput);
-            if (meId is null) { message = "Couldn't find you on Steam. Check the first box."; return; }
-            if (themId is null) { message = "Couldn't find them on Steam. Check the link, name or ID."; return; }
+            var (meId, meSite, meProblem) = await ResolveAsync(meInput);
+            var (themId, themSite, themProblem) = await ResolveAsync(themInput);
+            if (meProblem is not null) { message = meProblem; return; }
+            if (themProblem is not null) { message = themProblem; return; }
+            if (meId is null) { message = "Couldn't find you. Check the first box."; return; }
+            if (themId is null) { message = "Couldn't find them as a site username or on Steam. Check the name, link or ID."; return; }
             if (meId == themId) { message = "That's the same account twice."; return; }
 
             var meTask = Steam.GetOwnedGamesAsync(meId);
@@ -290,8 +330,8 @@
 
             meGames = meTask.Result;
             themGames = themTask.Result;
-            meName = meNameTask.Result ?? "You";
-            themName = themNameTask.Result ?? "Them";
+            meName = meSite ?? meNameTask.Result ?? "You";
+            themName = themSite ?? themNameTask.Result ?? "Them";
             if (meName == themName) themName += " (them)";
 
             if (meGames.Count == 0) { message = "Your game list came back empty. Your Steam game details privacy needs to be Public."; return; }
@@ -418,5 +458,4 @@
         || tag.Contains("split screen", StringComparison.OrdinalIgnoreCase);
 
     #endregion
-
 }

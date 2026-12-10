@@ -47,54 +47,54 @@ wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
 wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
 wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
 Components\Layout\ReconnectModal.razor.js
-C:\Users\vargas\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\build\..\_framework\blazor.web.js
-C:\Users\vargas\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\build\..\_framework\blazor.server.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\app.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\hwinfo.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
-C:\fall\SoftWareProjects\LibraryOfAlexandria\LibraryOfAlexandria\Components\Layout\ReconnectModal.razor.js
-C:\Users\vargas\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\_framework\blazor.web.js
-C:\Users\vargas\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\_framework\blazor.server.js
+C:\Users\tdunaway\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.15\build\..\_framework\blazor.web.js
+C:\Users\tdunaway\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.15\build\..\_framework\blazor.server.js
+C:\Users\tdunaway\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.15\_framework\blazor.server.js
+C:\Users\tdunaway\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.15\_framework\blazor.web.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\Components\Layout\ReconnectModal.razor.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\hwinfo.js
+C:\Users\tdunaway\Desktop\Github repositories\AlexandriasLibrary\LibraryOfAlexandria\LibraryOfAlexandria\wwwroot\app.css
