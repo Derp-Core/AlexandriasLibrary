@@ -3,20 +3,21 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
+    height: auto;
+    background-color: #17100a;
 }
 
 main[b-7iwb6bdtra] {
     flex: 1;
 }
 
-.sidebar[b-7iwb6bdtra] {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
-}
+
 
 .top-row[b-7iwb6bdtra] {
     background-color: #f7f7f7;
     border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
+    justify-content: flex-start;
     height: 3.5rem;
     display: flex;
     align-items: center;
@@ -49,19 +50,20 @@ main[b-7iwb6bdtra] {
 
 @media (min-width: 641px) {
     .page[b-7iwb6bdtra] {
-        flex-direction: row;
+        flex-direction: column;
     }
 
     .sidebar[b-7iwb6bdtra] {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
+        width: 100%;
+        height: auto;
+/*        position: sticky;
         top: 0;
+        z-index: 10;*/
     }
 
     .top-row[b-7iwb6bdtra] {
-        position: sticky;
-        top: 0;
+        
+/*        position: relative;*/
         z-index: 1;
     }
 
@@ -99,29 +101,49 @@ main[b-7iwb6bdtra] {
     }
 /* /Components/Layout/NavMenu.razor.rz.scp.css */
 .navbar-toggler[b-qphokdz5bf] {
+    order: -1;
     appearance: none;
     cursor: pointer;
     width: 3.5rem;
     height: 2.5rem;
     color: white;
-    position: absolute;
-    top: 0.5rem;
-    right: 1rem;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
+    background-color: #3a0647 !important;
 }
 
-.navbar-toggler:checked[b-qphokdz5bf] {
-    background-color: rgba(255, 255, 255, 0.5);
+
+
+
+/*.navbar-toggler:checked {
+    background-color: #3a0647 !important;
+}*/
+
+.sidebar[b-qphokdz5bf] {
+    
+    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
 }
 
 .top-row[b-qphokdz5bf] {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    background-color: #3a0647;
+
+    display: flex;
+    align-items: center;
+
     min-height: 3.5rem;
-    background-color: rgba(0,0,0,0.4);
+    gap: 1rem;
+    padding: 0 1rem;
+
 }
 
 .navbar-brand[b-qphokdz5bf] {
     font-size: 1.1rem;
+    color:white;
+    text-decoration:none;
 }
 
 .bi[b-qphokdz5bf] {
@@ -171,6 +193,10 @@ main[b-7iwb6bdtra] {
         width: 100%;
     }
 
+    .navbar-brand:hover[b-qphokdz5bf] {
+        color: blue;
+    }
+
 .nav-item[b-qphokdz5bf]  a.active {
     background-color: rgba(255,255,255,0.37);
     color: white;
@@ -181,26 +207,35 @@ main[b-7iwb6bdtra] {
     color: white;
 }
 
-.nav-scrollable[b-qphokdz5bf] {
-    display: none;
+.menu-backdrop[b-qphokdz5bf]{
+    position: fixed;
+    inset: 0;
+    z-index: 999;
 }
 
-.navbar-toggler:checked ~ .nav-scrollable[b-qphokdz5bf] {
-    display: block;
+.nav-scrollable[b-qphokdz5bf]{
+    position:absolute;
+    top:3.5rem;
+    left: 0;
+
+    width: 100%;
+    
+    background-color: #3a0647;
+    background-image: linear-gradient(
+        180deg,rgb(5, 39, 103) 0%,
+    #3a0547 70%);
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+
+    z-index: 999;
+    padding: 0.5rem 0;
+
 }
 
+/*changed to make the side bar toggle button always visible*/
 @media (min-width: 641px) {
     .navbar-toggler[b-qphokdz5bf] {
-        display: none;
-    }
-
-    .nav-scrollable[b-qphokdz5bf] {
-        /* Never collapse the sidebar for wide screens */
         display: block;
-
-        /* Allow sidebar to scroll for tall menus */
-        height: calc(100vh - 3.5rem);
-        overflow-y: auto;
     }
 }
 /* /Components/Layout/ReconnectModal.razor.rz.scp.css */
